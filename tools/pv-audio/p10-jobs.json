@@ -1,0 +1,110 @@
+[
+  {
+    "id": "PV10_FREIGHT",
+    "seconds": 5.4,
+    "prompt": "Heavy loaded iron ore freight train rolling quickly past across an elevated steel bridge. Deep rolling wheels and the roar of heavy wagons moving away, airy outdoor perspective. No horn or steam. Isolated sound effect. No voices, speech or music.",
+    "seed": 45980
+  },
+  {
+    "id": "PV10_BOGIE",
+    "seconds": 4.2,
+    "prompt": "Close dry field recording underneath a moving heavy freight wagon. Sharp paired steel wheel impacts over track joints, separated clack clacks, metallic resonance, changing irregularly. Isolated sound effect. No voices, speech or music.",
+    "seed": 45981
+  },
+  {
+    "id": "PV10_BALLAST",
+    "seconds": 3.8,
+    "prompt": "Loose iron ore and gravel shifting and rattling inside a steel hopper wagon as it moves. Close gritty dry stone texture, intermittent metal rattles. Isolated sound effect. No voices, speech or music.",
+    "seed": 45982
+  },
+  {
+    "id": "PV10_WINDOW",
+    "seconds": 6.4,
+    "prompt": "Inside the passenger cabin of a large airliner in steady cruise. Smooth muffled low jet drone and soft constant air rushing against the window. Stable uninterrupted quiet field recording, no bumps. Isolated sound effect. No voices, speech or music.",
+    "seed": 45983
+  },
+  {
+    "id": "PV10_PASS",
+    "seconds": 7.2,
+    "prompt": "A large four engine passenger jet high overhead in open sky flies past then recedes. Broad turbine roar with a smooth Doppler whine, windy high altitude perspective. Isolated sound effect. No voices, speech or music.",
+    "seed": 45984
+  },
+  {
+    "id": "PV10_BLOCK",
+    "seconds": 3.6,
+    "prompt": "An overhead gantry crane winch taking the strain of a suspended turbine engine. Cable whir, a short steel chain draw, stressed metal creaking overhead in a cavernous assembly hall. Isolated sound effect. No voices, speech or music.",
+    "seed": 45985
+  },
+  {
+    "id": "PV10_LATCH",
+    "seconds": 2.8,
+    "prompt": "Close detail of a massive mechanical locking pin engaging with a solid double thunk of heavy steel, short springy metallic tail. Dry isolated impact recording. Isolated sound effect. No voices, speech or music.",
+    "seed": 45986
+  },
+  {
+    "id": "PV10_WAKE",
+    "seconds": 6.5,
+    "prompt": "On the pier in a sheltered working harbor, small choppy waves slap against concrete pilings, ropes strain gently, close water detail in sea breeze. Isolated sound effect. No voices, speech or music.",
+    "seed": 45987
+  },
+  {
+    "id": "PV10_CANOPY",
+    "seconds": 5.1,
+    "prompt": "Two military jets at high speed rush overhead one after the other, roaring engines streak past with a sudden pressure wave, long fading sky echo. Isolated sound effect. No voices, speech or music.",
+    "seed": 45988
+  },
+  {
+    "id": "PV10_RUBBLE",
+    "seconds": 3.5,
+    "prompt": "A heavy concrete slab shifts as a steel beam is raised. Gravel slides followed by small chunks of broken masonry pattering on a concrete floor. Isolated sound effect. No voices, speech or music.",
+    "seed": 45989
+  },
+  {
+    "id": "PV10_PISTON",
+    "seconds": 3.8,
+    "prompt": "Heavy excavator hydraulic ram extends smoothly under load. High pressure hiss and low straining hydraulic pump whirr followed by a sudden stop. Close perspective. Isolated sound effect. No voices, speech or music.",
+    "seed": 45990
+  },
+  {
+    "id": "PV10_REPORT",
+    "seconds": 3.3,
+    "prompt": "Single heavy autocannon discharge, sharp loud crack into a weighty concussive blast, then a long outdoor echo off distant industrial buildings. One shot only. Isolated sound effect. No voices, speech or music.",
+    "seed": 45991
+  },
+  {
+    "id": "PV10_BAY",
+    "seconds": 6.5,
+    "prompt": "Inside a vast steel aircraft hangar, quiet broad ventilation, low distant machinery rumble with occasional faint metal creaks, spacious long reflections. Isolated sound effect. No voices, speech or music.",
+    "seed": 45992
+  },
+  {
+    "id": "PV10_SUIT",
+    "seconds": 3.2,
+    "prompt": "Close quiet movement of thick nylon flight jacket sleeves and straps as someone lifts their arms. Short natural fabric swishes and soft leather creaks. Isolated sound effect. No voices, speech or music.",
+    "seed": 45993
+  },
+  {
+    "id": "PV10_FLAG",
+    "seconds": 4.2,
+    "prompt": "Thick canvas banner shifting in a gentle indoor draft. Intermittent soft cloth flaps, quiet dry fabric rustle, no strong wind. Isolated sound effect. No voices, speech or music.",
+    "seed": 45994
+  },
+  {
+    "id": "PV10_SEAL",
+    "seconds": 3.8,
+    "prompt": "A heavy cockpit canopy slides shut with a hard latch, then a brief spurt of pressurized air as the rubber seal locks. Interior perspective. Isolated sound effect. No voices, speech or music.",
+    "seed": 45995
+  },
+  {
+    "id": "PV10_PANEL",
+    "seconds": 3.2,
+    "prompt": "Close field recording of a sequence of separate tactile toggle switches with metal guards on a cockpit panel, irregular dry short clicks. Isolated sound effect. No voices, speech or music.",
+    "seed": 45996
+  },
+  {
+    "id": "PV10_RADAR",
+    "seconds": 4.8,
+    "prompt": "Quiet cockpit interior with a steady electrical inverter hum and soft filtered ventilation airflow, no beeping or alarms. Isolated sound effect. No voices, speech or music.",
+    "seed": 45997
+  }
+]

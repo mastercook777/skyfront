@@ -358,12 +358,12 @@ test('painted review follows the ore, factory, sea and street cues and keeps the
  }
 });
 
-test('P8 flyby, runway, carrier and cockpit survive non-linear review with the new Foley',async({page})=>{
+test('P10 flyby, runway, carrier and cockpit survive non-linear review with the new Foley',async({page})=>{
  test.setTimeout(120000);
  const received=new Set<string>(),errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{
-  if(!/\/pv-review\/p[56]\//.test(r.url()))return;
+  if(!/\/pv-review\/p(?:[56]\/.*\.webp|10\/.*\.mp3)$/.test(r.url()))return;
   if(r.ok())received.add(new URL(r.url()).pathname.split('/').pop()!);
   else errors.push(r.url());
  });
@@ -380,6 +380,12 @@ test('P8 flyby, runway, carrier and cockpit survive non-linear review with the n
   expect(received.has('passenger.webp')).toBe(false);
  }
  await page.locator('#play').click();
+ await page.click('[data-listen=scene]');
+ await expect(page.locator('[data-bus=music]')).toHaveValue('0');
+ for(const id of ['voice','air','fx'])await expect(page.locator('[data-bus='+id+']')).toHaveValue('1');
+ await page.click('[data-listen=foley]');
+ await expect(page.locator('[data-bus=voice]')).toHaveValue('0');
+ await expect(page.locator('#mp3')).toHaveAttribute('href',/p10\/skyfront-p10\.mp4/);
  await expect.poll(()=>received.has('air-01.mp3')&&received.has('fx-01.mp3'),{timeout:15000}).toBe(true);
  expect(errors).toEqual([]);
  expect(await read(page)).toBeNull();

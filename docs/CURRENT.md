@@ -1,6 +1,10 @@
-# Current handoff — v0.5.445
+# Current handoff — v0.5.446
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
+
+## Campaign PV P10 · 2026-12-21
+
+[Effects film](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4) · [Window to freight](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [Ash audition without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene). P9 picture, P10 air and effects. Wait for the complete voice edit before the next scoring pass. Keep radio and music sign-off separate.
 
 ## Campaign PV P9 · 2026-12-21
 

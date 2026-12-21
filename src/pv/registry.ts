@@ -49,7 +49,7 @@ export function setup(s:Shot,review=false){
   if(review&&acting[+s.id]&&['CG12','CG13','CG14','CG15','RIG','RESCUE'].includes(id)&&!(id==='RIG'&&s.id==='26'))
    return {...a,version:[19,25].includes(+s.id)?'PV-P2':'PV-P3',source:id.startsWith('CG')?'分帧演出 · 待审':'机械手近摄 · 待审',fallback:'本镜原剪辑'};
   if(review&&(id.startsWith('CG')||id==='FIELD'))return {...a,version:['CG04','CG08','CG12'].includes(id)?'PV-R2':'PV-P1',source:'原画候选 · 待审',fallback:'本镜原剪辑'};
-  if(review&&id==='SFX')return {...a,version:'PV-P5',source:'本地拟音 · 七幕环境与动作分轨'};
+  if(review&&id==='SFX')return {...a,version:'PV-P10',source:'场景拟音 · 七幕环境与动作分轨'};
   return a;
  })};
 }

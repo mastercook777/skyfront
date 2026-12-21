@@ -23,12 +23,12 @@ export function ashReview(url:Pick<Location,'pathname'|'search'>):AshReview{
  return q.get('ash')==='r16'?5:q.get('ash')==='r14'?4:0;
 }
 type Part={bus:Bus,path:string,start?:number};
-export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'=false,review:AshReview=0):Part[]{
+export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'|'p10'=false,review:AshReview=0):Part[]{
  const id=acts[index].id;
  const music=score==='r4'?(['04','05','06'].includes(id)?'r4':'r3'):id==='04'?score:baseScore(score);
  const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>{
   const spot=plates&&(bus==='air'?index<4:bus==='fx'&&[1,4,5,6].includes(index));
-  const folder=bus==='music'?music:plates==='p5'?'p5':spot?'plates':'r2';
+  const folder=bus==='music'?music:typeof plates==='string'?plates:spot?'plates':'r2';
   return {bus,path:'./pv-review/'+folder+'/'+bus+'-'+id+'.mp3'};
  });
  if(ash&&index===0)parts.push({bus:'voice',path:'./pv-review/voice/ash-01-r6b.mp3',start:ashStart});
@@ -55,7 +55,7 @@ export class ReviewStems{
  }
  private active=true;
  constructor(private ctx:AudioContext,private gains:Map<Bus,GainNode>,private report:(msg:string)=>void,private ash=false,private plates=false){}
- private parts(index:number,score:Score){return stemPaths(index,score,this.ash,this.plates?'p5':false,this.review)}
+ private parts(index:number,score:Score){return stemPaths(index,score,this.ash,this.plates?'p10':false,this.review)}
  warm(s:Shot){
   const index=Number(s.act)-1;
   if(!this.active||index===this.index)return;
@@ -91,6 +91,10 @@ export class ReviewStems{
   }catch{
    if(signal.aborted)return;
    this.report('Audio unavailable: '+path);
+   // The legacy opening has rail joints under the airliner. Never
+   // import those handles when a P10 action track cannot be fetched.
+   if(path.includes('/p10/')&&!path.endsWith('/fx-01.mp3')&&!path.endsWith('/fx-02.mp3'))
+    await this.load(path.replace('/p10/','/p5/'),job);
    if(path.includes('/r4/'))await this.load(path.replace('/r4/','/r3/'),job);
    if(/\/(plates|p5)\//.test(path))await this.load(path.replace(/\/(plates|p5)\//,'/r2/'),job);
   }

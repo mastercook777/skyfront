@@ -1,0 +1,1461 @@
+{
+  "sources": {
+    "AIR": {
+      "id": "PV01_AIR",
+      "steps": 44,
+      "seed": 41600,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 8,
+      "sha256": "cbf863e9939b813e7e103eb471ecbef8dcf0255daa944d5272e88d7564524b94"
+    },
+    "ARC": {
+      "id": "PV02_ARC",
+      "steps": 44,
+      "seed": 42612,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 2.5,
+      "sha256": "50079d53f6fc41cf27a8767ccf455074c65f57c01d0b30bde67df144a2cad8de"
+    },
+    "BAY": {
+      "id": "PV05_BAY",
+      "steps": 36,
+      "seed": 43706,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 5.8,
+      "sha256": "629a42815ec79c8b15e5efb9aedf32e86232d23a496f1a4ba340ad1ee8f8fc0e"
+    },
+    "BOARD": {
+      "id": "PV05_BOARD",
+      "steps": 36,
+      "seed": 43701,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.8,
+      "sha256": "6328966c674070d714dbda8439db1573cb6bac4301df6e5c804024a76c51cfe7"
+    },
+    "CARRIER": {
+      "id": "PV05_CARRIER",
+      "steps": 36,
+      "seed": 43714,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 6.8,
+      "sha256": "19fac4c8d3269266e492764ad200ba00bedd0fe14cdc42c124b8d009874a2601"
+    },
+    "CHAIN": {
+      "id": "PV01_CHAIN",
+      "steps": 44,
+      "seed": 41603,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 4,
+      "sha256": "af7fd82419540e80e384fac28c3f39b0efc726497e89a6ecf4dbbc6c86919b6f"
+    },
+    "CITY": {
+      "id": "PV05_CITY",
+      "steps": 36,
+      "seed": 43713,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 6.2,
+      "sha256": "b55a6f4fcaa505d50e00d74d2e18e06825bd84211f9eb4cb7a1e6c5a442f3c8b"
+    },
+    "CLAMP": {
+      "id": "PV05_CLAMP",
+      "steps": 36,
+      "seed": 43705,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.2,
+      "sha256": "64cb78de6a6ac9c710f7864245d9a519fe2a8063601c8bc241ac82c334246c8e"
+    },
+    "DEBRIS": {
+      "id": "PV02_DEBRIS",
+      "steps": 44,
+      "seed": 42615,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 4,
+      "sha256": "067eed8d07f0e03083be25356b7b78d1e36b3d37b0e33df003673bec826749b4"
+    },
+    "DROP": {
+      "id": "PV05_DROP",
+      "steps": 36,
+      "seed": 43715,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3,
+      "sha256": "3e354bff1a61f92c6ca4554e76fb1e70fdca460e00e628fd5446bf098165c382"
+    },
+    "ESCORT": {
+      "id": "PV01_ESCORT",
+      "steps": 44,
+      "seed": 41604,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 5,
+      "sha256": "9832769d1ad0ea2d939527601f7d53313918d8603794f16c4e67a9202fc19c19"
+    },
+    "GLASS": {
+      "id": "PV05_GLASS",
+      "steps": 36,
+      "seed": 43709,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 4.2,
+      "sha256": "4f6659161ca8c353ad82d71059a6e66791e859144e5a2a19dcb4049135b4d95c"
+    },
+    "GLOVE": {
+      "id": "PV05_GLOVE",
+      "steps": 36,
+      "seed": 43703,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 2,
+      "sha256": "0865abba0e063963bdc88580f9df18fa76b40cab260f226c69be06a2eb331ccc"
+    },
+    "HANGAR": {
+      "id": "PV01_HANGAR",
+      "steps": 44,
+      "seed": 41608,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 9,
+      "sha256": "e54bc48cab1095f479cc11a11c884e0865cd3a6f24970828cdd42d3281aad25e"
+    },
+    "HELMET": {
+      "id": "PV05_HELMET",
+      "steps": 36,
+      "seed": 43704,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 2.8,
+      "sha256": "f7325867041bcddd809918514955a70a41a72a0c826b34cec8a6394cf291ff0c"
+    },
+    "HORN": {
+      "id": "PV05_HORN",
+      "steps": 36,
+      "seed": 43711,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 4.8,
+      "sha256": "0ffa724c41463913c32ba81c1dcad8ee71ab200a63c85e267f613b8acc249662"
+    },
+    "HYD": {
+      "id": "PV01_HYD",
+      "steps": 44,
+      "seed": 41606,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 6,
+      "sha256": "a7af318a81f5c4cf659e5b9dc26c4ddb86a6ad3f62a22d0d007fd0fd33feb2ad"
+    },
+    "KEYS": {
+      "id": "PV05_KEYS",
+      "steps": 36,
+      "seed": 43702,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.4,
+      "sha256": "2ea9f22907517b42af24f180d342877a204b98f8520236c4b978ff90bb5b7ef3"
+    },
+    "LOCK": {
+      "id": "PV01_LOCK",
+      "steps": 44,
+      "seed": 41607,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 2,
+      "sha256": "0307e3cc534489304d9d8f18a206c4f1f2290bbe4e419ea1f4509bffd7e6513a"
+    },
+    "NEW_BALLAST": {
+      "id": "PV10_BALLAST",
+      "steps": 40,
+      "seed": 45982,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.8,
+      "sha256": "ebd827fa285e24774d82cd44317b8e9dfa0ecb833e1fc11ad7a5b5138b4da38a"
+    },
+    "NEW_BAY": {
+      "id": "PV10_BAY",
+      "steps": 40,
+      "seed": 45992,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 6.5,
+      "sha256": "a64d2c4081db2822b2dcc6cea091147e0afea67de02efc9347bdaa0c0ee92540"
+    },
+    "NEW_BLOCK": {
+      "id": "PV10_BLOCK",
+      "steps": 40,
+      "seed": 45985,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.6,
+      "sha256": "a1d84459c2fa26a36239df2318a0090de143f957e4c861f74290bdef6742f5bb"
+    },
+    "NEW_BOGIE": {
+      "id": "PV10_BOGIE",
+      "steps": 40,
+      "seed": 45981,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 4.2,
+      "sha256": "ac6f71badb3537b5d6a8670eada5fa3a5e2322d06101de464446abc09cea57fc"
+    },
+    "NEW_CANOPY": {
+      "id": "PV10_CANOPY",
+      "steps": 40,
+      "seed": 45988,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 5.1,
+      "sha256": "a13a09b7f47da05dd3c57bce14b81538255f9fab61c5d550bad2c7b025384c3c"
+    },
+    "NEW_FLAG": {
+      "id": "PV10_FLAG",
+      "steps": 40,
+      "seed": 45994,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 4.2,
+      "sha256": "404a4adb493ee687083b6726b5c3387f731e341224d6e6aec46931050273ae0a"
+    },
+    "NEW_FREIGHT": {
+      "id": "PV10_FREIGHT",
+      "steps": 40,
+      "seed": 45980,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 5.4,
+      "sha256": "385c9a96b2285ed9b9403668f539832803ab08fa7309891c88240ec090fc426d"
+    },
+    "NEW_LATCH": {
+      "id": "PV10_LATCH",
+      "steps": 40,
+      "seed": 45986,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 2.8,
+      "sha256": "a6196c22c6ee79600ac8751ac15adc87d9622232073298f0cb1af114995ec7c6"
+    },
+    "NEW_PANEL": {
+      "id": "PV10_PANEL",
+      "steps": 40,
+      "seed": 45996,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.2,
+      "sha256": "908714da5ff1f17daa32d08f20ee0cf36944fec2663456824d831ffd4856adfc"
+    },
+    "NEW_PASS": {
+      "id": "PV10_PASS",
+      "steps": 40,
+      "seed": 45984,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 7.2,
+      "sha256": "34eca443bffcd2a6bd287e22c8ab404e117cee766d8fe36c791d33d9c3bc6e8b"
+    },
+    "NEW_PISTON": {
+      "id": "PV10_PISTON",
+      "steps": 40,
+      "seed": 45990,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.8,
+      "sha256": "fc51ec9a03d1a20eb399aa10c15c25ded6e86dd80e263a40f2bee3df2e54da2d"
+    },
+    "NEW_RADAR": {
+      "id": "PV10_RADAR",
+      "steps": 40,
+      "seed": 45997,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 4.8,
+      "sha256": "46821395c6e0e83b7ca952d8326249840e54f20f1a1f9e5047851be0e1807ea9"
+    },
+    "NEW_REPORT": {
+      "id": "PV10_REPORT",
+      "steps": 40,
+      "seed": 45991,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.3,
+      "sha256": "a65d4e45de80c397f6f7ad42d9581c47c59e2a40430889cb9fbbf27fdc58a647"
+    },
+    "NEW_RUBBLE": {
+      "id": "PV10_RUBBLE",
+      "steps": 40,
+      "seed": 45989,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.5,
+      "sha256": "f87aaa9eea2b07ced0b12756b66ea076262aade46b0f3d2db8925e21dbd24b09"
+    },
+    "NEW_SEAL": {
+      "id": "PV10_SEAL",
+      "steps": 40,
+      "seed": 45995,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.8,
+      "sha256": "bd7836e0a238322e770da964e9e736ddf676ebc117e67e8f19db456cb9ec4a6f"
+    },
+    "NEW_SUIT": {
+      "id": "PV10_SUIT",
+      "steps": 40,
+      "seed": 45993,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 3.2,
+      "sha256": "9e5c3a49b35a1adedcc7d978357bbf90c7a187dab7139be8af265786f77fe3ac"
+    },
+    "NEW_WAKE": {
+      "id": "PV10_WAKE",
+      "steps": 40,
+      "seed": 45987,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 6.5,
+      "sha256": "5f83cd5ec5feecb51a5625f4401037ca275e50e473fe7c834ad6b3bff20c47cf"
+    },
+    "NEW_WINDOW": {
+      "id": "PV10_WINDOW",
+      "steps": 40,
+      "seed": 45983,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 6.4,
+      "sha256": "5a9c20fad3d30060cc66cfc744e437e3645ec847422b8dcf2e9511ac96533fc8"
+    },
+    "ORE": {
+      "id": "PV02_ORE",
+      "steps": 44,
+      "seed": 42611,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 5,
+      "sha256": "33662eee067ac7e96049ca73a1a3ebefeba143fe9202a8222db666072eb553d0"
+    },
+    "PORT": {
+      "id": "PV01_PORT",
+      "steps": 44,
+      "seed": 41602,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 5,
+      "sha256": "7e3ae6477cbf64d15907d45617a7435803f3b14dec1fb8159b1069a94b524340"
+    },
+    "RADIO": {
+      "id": "PV05_RADIO",
+      "steps": 36,
+      "seed": 43716,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 2.2,
+      "sha256": "671163f07a19347b600639a9ffddaf91e72ba89e225d05de5a23de522337f399"
+    },
+    "RAIN": {
+      "id": "PV02_RAIN",
+      "steps": 44,
+      "seed": 42614,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 5,
+      "sha256": "bc1c6574cae15b17cdb9f46cc808b601070d7c6e65a569b87f600e9ca909a2a6"
+    },
+    "SERVO": {
+      "id": "PV05_SERVO",
+      "steps": 36,
+      "seed": 43712,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 2.9,
+      "sha256": "e10a66ce0024472a76a6bf84eed13fe84f01387a7213afa4e7ccb3285eb3330b"
+    },
+    "SWITCH": {
+      "id": "PV05_SWITCH",
+      "steps": 36,
+      "seed": 43707,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 2.4,
+      "sha256": "ae10a241b8e95c80d3a639c9517384514b0e3d3cbbf9ca0017a05db6dd54c1dd"
+    },
+    "TOOLS": {
+      "id": "PV02_TOOLS",
+      "steps": 44,
+      "seed": 42616,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 5,
+      "sha256": "50ab061f6137049c31da9d220b7472e7ebc10d46e9ff424fecfc4b55a8a5e7eb"
+    },
+    "TURBINE": {
+      "id": "PV05_TURBINE",
+      "steps": 36,
+      "seed": 43710,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 6.8,
+      "sha256": "2e2f3d63ce14fc00cc10783cede55c399b8cd0fd7474676d3f0058e357b22a26"
+    },
+    "WAVES": {
+      "id": "PV05_WAVES",
+      "steps": 36,
+      "seed": 43708,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 6,
+      "sha256": "2dcc2e30ff927a1e714ac756dd1c9e99b1cea34ee92bc9ca10cb28f24d030cf7"
+    },
+    "WINDOW": {
+      "id": "PV02_WINDOW",
+      "steps": 44,
+      "seed": 42610,
+      "revision": "517659da401f2702565ddafda9379efc7ccfc6ab",
+      "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+      "seconds": 4,
+      "sha256": "1f9cc509869d55198aa826d0dbf5560497851dd2bc89bdff026eaca77d416f04"
+    }
+  },
+  "events": [
+    {
+      "bus": "fx",
+      "source": "NEW_PASS",
+      "start": 7.64,
+      "seconds": 6.96,
+      "offset": 0.05,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "TURBINE",
+      "start": 8.63,
+      "seconds": 5.71,
+      "offset": 0.32,
+      "rate": 1
+    },
+    {
+      "bus": "air",
+      "source": "NEW_WINDOW",
+      "start": 13.7,
+      "seconds": 5.65,
+      "offset": 0.28,
+      "rate": 1
+    },
+    {
+      "bus": "air",
+      "source": "WINDOW",
+      "start": 14,
+      "seconds": 3.98,
+      "offset": 0,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "AIR",
+      "start": 17.92,
+      "seconds": 5.86,
+      "offset": 0.91,
+      "rate": 0.94
+    },
+    {
+      "bus": "fx",
+      "source": "TURBINE",
+      "start": 18.26,
+      "seconds": 5.22,
+      "offset": 1.07,
+      "rate": 0.96
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_FREIGHT",
+      "start": 23.666667,
+      "seconds": 2.44,
+      "offset": 0.19,
+      "rate": 0.95
+    },
+    {
+      "bus": "fx",
+      "source": "ORE",
+      "start": 23.684667,
+      "seconds": 2.58,
+      "offset": 0.54,
+      "rate": 1.14
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 23.756667,
+      "seconds": 2.29,
+      "offset": 0.51,
+      "rate": 0.89
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BLOCK",
+      "start": 23.846667,
+      "seconds": 1.89,
+      "offset": 0.32,
+      "rate": 0.65
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BALLAST",
+      "start": 23.986667,
+      "seconds": 2.16,
+      "offset": 0.46,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 24.293481,
+      "seconds": 0.117,
+      "offset": 1.458357,
+      "rate": 0.5926447369717671
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 24.441778,
+      "seconds": 0.117,
+      "offset": 2.560436,
+      "rate": 0.6876261158417435
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 24.520593,
+      "seconds": 0.117,
+      "offset": 2.560157,
+      "rate": 0.7108452929302997
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 24.668889,
+      "seconds": 0.117,
+      "offset": 2.014177,
+      "rate": 0.6076563191862813
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 24.747704,
+      "seconds": 0.117,
+      "offset": 2.013465,
+      "rate": 0.6669561301187478
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 24.896,
+      "seconds": 0.117,
+      "offset": 1.723005,
+      "rate": 0.6115899817445521
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 24.974815,
+      "seconds": 0.117,
+      "offset": 1.720653,
+      "rate": 0.8075925321898696
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 25.123111,
+      "seconds": 0.117,
+      "offset": 1.457547,
+      "rate": 0.6601682890798564
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 25.201926,
+      "seconds": 0.117,
+      "offset": 1.455872,
+      "rate": 0.7997294470599257
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 25.350222,
+      "seconds": 0.117,
+      "offset": 2.559992,
+      "rate": 0.7245923302869677
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 25.429037,
+      "seconds": 0.117,
+      "offset": 2.561602,
+      "rate": 0.5904900857590832
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 25.577333,
+      "seconds": 0.117,
+      "offset": 2.012589,
+      "rate": 0.7399473675540259
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 25.656148,
+      "seconds": 0.117,
+      "offset": 2.014185,
+      "rate": 0.6069953274140077
+    },
+    {
+      "bus": "air",
+      "source": "HANGAR",
+      "start": 25.78,
+      "seconds": 7.13,
+      "offset": 0.25,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BOGIE",
+      "start": 25.804444,
+      "seconds": 0.117,
+      "offset": 1.722512,
+      "rate": 0.6526795058146553
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_BLOCK",
+      "start": 26.82,
+      "seconds": 3.49,
+      "offset": 0,
+      "rate": 0.68
+    },
+    {
+      "bus": "fx",
+      "source": "HYD",
+      "start": 27.08,
+      "seconds": 3.31,
+      "offset": 0.5,
+      "rate": 0.8
+    },
+    {
+      "bus": "fx",
+      "source": "SERVO",
+      "start": 27.27,
+      "seconds": 2.81,
+      "offset": 0,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "DROP",
+      "start": 30.526125,
+      "seconds": 0.45,
+      "offset": 0.154915,
+      "rate": 0.83
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_LATCH",
+      "start": 30.526125,
+      "seconds": 0.31,
+      "offset": 1.761866,
+      "rate": 0.92
+    },
+    {
+      "bus": "fx",
+      "source": "ARC",
+      "start": 30.87,
+      "seconds": 0.19,
+      "offset": 1.241454,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "ARC",
+      "start": 31.14,
+      "seconds": 0.55,
+      "offset": 0.122384,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "ARC",
+      "start": 31.82,
+      "seconds": 0.13,
+      "offset": 1.175342,
+      "rate": 1
+    },
+    {
+      "bus": "air",
+      "source": "NEW_WAKE",
+      "start": 32.43,
+      "seconds": 6.27,
+      "offset": 0.04,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "HORN",
+      "start": 32.96,
+      "seconds": 4.31,
+      "offset": 0,
+      "rate": 0.92
+    },
+    {
+      "bus": "fx",
+      "source": "CHAIN",
+      "start": 35.21,
+      "seconds": 1.42,
+      "offset": 0.09,
+      "rate": 0.86
+    },
+    {
+      "bus": "air",
+      "source": "CITY",
+      "start": 37.63,
+      "seconds": 5.44,
+      "offset": 0.26,
+      "rate": 1
+    },
+    {
+      "bus": "air",
+      "source": "NEW_PASS",
+      "start": 39.09,
+      "seconds": 4.7,
+      "offset": 1.43,
+      "rate": 1.16
+    },
+    {
+      "bus": "air",
+      "source": "AIR",
+      "start": 42.9,
+      "seconds": 5.95,
+      "offset": 0.6,
+      "rate": 1.13
+    },
+    {
+      "bus": "air",
+      "source": "CITY",
+      "start": 49.87,
+      "seconds": 4.36,
+      "offset": 0.68,
+      "rate": 0.8
+    },
+    {
+      "bus": "air",
+      "source": "NEW_BAY",
+      "start": 55.56,
+      "seconds": 5.63,
+      "offset": 0.31,
+      "rate": 1
+    },
+    {
+      "bus": "air",
+      "source": "WAVES",
+      "start": 63.55,
+      "seconds": 5.6,
+      "offset": 0,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "PORT",
+      "start": 64.55,
+      "seconds": 3.41,
+      "offset": 0.2,
+      "rate": 1.12
+    },
+    {
+      "bus": "air",
+      "source": "NEW_WAKE",
+      "start": 64.89,
+      "seconds": 4.06,
+      "offset": 1.1,
+      "rate": 0.89
+    },
+    {
+      "bus": "fx",
+      "source": "RADIO",
+      "start": 72.91,
+      "seconds": 0.38,
+      "offset": 0.32,
+      "rate": 1
+    },
+    {
+      "bus": "air",
+      "source": "NEW_BAY",
+      "start": 74.68,
+      "seconds": 5.57,
+      "offset": 0.06,
+      "rate": 0.91
+    },
+    {
+      "bus": "fx",
+      "source": "BOARD",
+      "start": 75.32,
+      "seconds": 0.73,
+      "offset": 0.01,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "BOARD",
+      "start": 75.91,
+      "seconds": 1.3,
+      "offset": 0.89,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "BOARD",
+      "start": 76.87,
+      "seconds": 1.49,
+      "offset": 2.21,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "SWITCH",
+      "start": 78.468,
+      "seconds": 0.22,
+      "offset": 2.136921,
+      "rate": 0.78
+    },
+    {
+      "bus": "air",
+      "source": "RAIN",
+      "start": 79.88,
+      "seconds": 4.99,
+      "offset": 0,
+      "rate": 1
+    },
+    {
+      "bus": "air",
+      "source": "NEW_WAKE",
+      "start": 79.9,
+      "seconds": 5.28,
+      "offset": 0.4,
+      "rate": 0.79
+    },
+    {
+      "bus": "fx",
+      "source": "CHAIN",
+      "start": 80.58,
+      "seconds": 3.49,
+      "offset": 0.18,
+      "rate": 0.84
+    },
+    {
+      "bus": "fx",
+      "source": "HORN",
+      "start": 81.48,
+      "seconds": 3.72,
+      "offset": 0.44,
+      "rate": 0.79
+    },
+    {
+      "bus": "fx",
+      "source": "TURBINE",
+      "start": 84.72,
+      "seconds": 5.43,
+      "offset": 0.72,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_CANOPY",
+      "start": 85.34,
+      "seconds": 4.75,
+      "offset": 0,
+      "rate": 1.04
+    },
+    {
+      "bus": "fx",
+      "source": "ESCORT",
+      "start": 87.07,
+      "seconds": 3.07,
+      "offset": 0.7,
+      "rate": 1.28
+    },
+    {
+      "bus": "fx",
+      "source": "HYD",
+      "start": 100.34,
+      "seconds": 1.1,
+      "offset": 1.1,
+      "rate": 0.88
+    },
+    {
+      "bus": "fx",
+      "source": "DEBRIS",
+      "start": 100.83,
+      "seconds": 2.55,
+      "offset": 0,
+      "rate": 0.83
+    },
+    {
+      "bus": "fx",
+      "source": "DROP",
+      "start": 101.008,
+      "seconds": 0.39,
+      "offset": 0.153986,
+      "rate": 0.91
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_LATCH",
+      "start": 101.008,
+      "seconds": 0.29,
+      "offset": 1.538765,
+      "rate": 0.78
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PISTON",
+      "start": 101.28,
+      "seconds": 2.13,
+      "offset": 0.37,
+      "rate": 0.83
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_RUBBLE",
+      "start": 103.16,
+      "seconds": 1.81,
+      "offset": 0.02,
+      "rate": 0.59
+    },
+    {
+      "bus": "fx",
+      "source": "CHAIN",
+      "start": 103.24,
+      "seconds": 1.67,
+      "offset": 1.48,
+      "rate": 1.13
+    },
+    {
+      "bus": "fx",
+      "source": "SERVO",
+      "start": 103.76,
+      "seconds": 1.91,
+      "offset": 0.46,
+      "rate": 1.13
+    },
+    {
+      "bus": "fx",
+      "source": "LOCK",
+      "start": 106.448,
+      "seconds": 0.45,
+      "offset": 0.640882,
+      "rate": 0.89
+    },
+    {
+      "bus": "fx",
+      "source": "DROP",
+      "start": 106.448,
+      "seconds": 0.37,
+      "offset": 0.580668,
+      "rate": 0.96
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_LATCH",
+      "start": 106.478,
+      "seconds": 0.18,
+      "offset": 1.764684,
+      "rate": 0.68
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PISTON",
+      "start": 106.65,
+      "seconds": 2.64,
+      "offset": 0.15,
+      "rate": 1.23
+    },
+    {
+      "bus": "fx",
+      "source": "SWITCH",
+      "start": 109.448,
+      "seconds": 0.13,
+      "offset": 0.883514,
+      "rate": 0.84
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_REPORT",
+      "start": 109.575,
+      "seconds": 3.08,
+      "offset": 0,
+      "rate": 0.94
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_LATCH",
+      "start": 109.718,
+      "seconds": 0.21,
+      "offset": 1.215334,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_CANOPY",
+      "start": 110.95,
+      "seconds": 4.32,
+      "offset": 0.49,
+      "rate": 0.93
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_REPORT",
+      "start": 111.688,
+      "seconds": 0.55,
+      "offset": 0,
+      "rate": 1.4
+    },
+    {
+      "bus": "fx",
+      "source": "CLAMP",
+      "start": 112.86,
+      "seconds": 1.75,
+      "offset": 0.17,
+      "rate": 0.87
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_REPORT",
+      "start": 113.668,
+      "seconds": 0.55,
+      "offset": 0,
+      "rate": 1.78
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_REPORT",
+      "start": 113.948,
+      "seconds": 0.55,
+      "offset": 0,
+      "rate": 1.57
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_REPORT",
+      "start": 114.478,
+      "seconds": 0.55,
+      "offset": 0,
+      "rate": 1.31
+    },
+    {
+      "bus": "fx",
+      "source": "DROP",
+      "start": 114.87,
+      "seconds": 0.87,
+      "offset": 0,
+      "rate": 1.03
+    },
+    {
+      "bus": "fx",
+      "source": "GLASS",
+      "start": 116.138,
+      "seconds": 0.82,
+      "offset": 0.103972,
+      "rate": 0.82
+    },
+    {
+      "bus": "air",
+      "source": "NEW_RADAR",
+      "start": 117.45,
+      "seconds": 1.71,
+      "offset": 0.38,
+      "rate": 1
+    },
+    {
+      "bus": "air",
+      "source": "CARRIER",
+      "start": 118.95,
+      "seconds": 6.54,
+      "offset": 0.11,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PASS",
+      "start": 120.08,
+      "seconds": 4.98,
+      "offset": 0.16,
+      "rate": 1.29
+    },
+    {
+      "bus": "air",
+      "source": "NEW_BAY",
+      "start": 124.64,
+      "seconds": 6.87,
+      "offset": 0.16,
+      "rate": 0.88
+    },
+    {
+      "bus": "fx",
+      "source": "TOOLS",
+      "start": 125.71,
+      "seconds": 3.85,
+      "offset": 0.19,
+      "rate": 0.9
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_SUIT",
+      "start": 129.29,
+      "seconds": 1.22,
+      "offset": 0.36,
+      "rate": 0.95
+    },
+    {
+      "bus": "air",
+      "source": "HANGAR",
+      "start": 130.27,
+      "seconds": 3.16,
+      "offset": 2.2,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_SUIT",
+      "start": 131.75,
+      "seconds": 0.91,
+      "offset": 1.67,
+      "rate": 1.1
+    },
+    {
+      "bus": "fx",
+      "source": "GLOVE",
+      "start": 132.458,
+      "seconds": 0.29,
+      "offset": 0,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_SUIT",
+      "start": 132.51,
+      "seconds": 0.57,
+      "offset": 0.13,
+      "rate": 0.88
+    },
+    {
+      "bus": "air",
+      "source": "NEW_RADAR",
+      "start": 132.91,
+      "seconds": 5.95,
+      "offset": 0,
+      "rate": 0.8
+    },
+    {
+      "bus": "fx",
+      "source": "KEYS",
+      "start": 134.558,
+      "seconds": 0.104,
+      "offset": 0.269459,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "KEYS",
+      "start": 134.678,
+      "seconds": 0.104,
+      "offset": 0.686834,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "KEYS",
+      "start": 134.788,
+      "seconds": 0.104,
+      "offset": 1.030865,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "KEYS",
+      "start": 135.118,
+      "seconds": 0.104,
+      "offset": 1.419678,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "KEYS",
+      "start": 135.218,
+      "seconds": 0.104,
+      "offset": 1.791959,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "KEYS",
+      "start": 135.328,
+      "seconds": 0.104,
+      "offset": 2.30824,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "KEYS",
+      "start": 135.708,
+      "seconds": 0.104,
+      "offset": 2.584052,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "KEYS",
+      "start": 135.858,
+      "seconds": 0.104,
+      "offset": 2.800552,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_SUIT",
+      "start": 136.5,
+      "seconds": 0.66,
+      "offset": 1.84,
+      "rate": 0.93
+    },
+    {
+      "bus": "air",
+      "source": "NEW_BAY",
+      "start": 139.4,
+      "seconds": 6.37,
+      "offset": 0.11,
+      "rate": 0.9
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_FLAG",
+      "start": 139.93,
+      "seconds": 3.71,
+      "offset": 0.27,
+      "rate": 0.94
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_SUIT",
+      "start": 141.79,
+      "seconds": 1.94,
+      "offset": 0.45,
+      "rate": 0.91
+    },
+    {
+      "bus": "fx",
+      "source": "HELMET",
+      "start": 143.838,
+      "seconds": 0.45,
+      "offset": 0.454178,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_SEAL",
+      "start": 144.43,
+      "seconds": 1.13,
+      "offset": 1.65,
+      "rate": 1.16
+    },
+    {
+      "bus": "fx",
+      "source": "HELMET",
+      "start": 144.508,
+      "seconds": 0.39,
+      "offset": 1.435205,
+      "rate": 0.91
+    },
+    {
+      "bus": "air",
+      "source": "BAY",
+      "start": 145.37,
+      "seconds": 6.7,
+      "offset": 0.04,
+      "rate": 0.82
+    },
+    {
+      "bus": "air",
+      "source": "NEW_BAY",
+      "start": 146.18,
+      "seconds": 6.32,
+      "offset": 0.1,
+      "rate": 0.94
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PANEL",
+      "start": 146.228,
+      "seconds": 0.16,
+      "offset": 0.761672,
+      "rate": 0.72
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PANEL",
+      "start": 146.982,
+      "seconds": 0.16,
+      "offset": 1.677484,
+      "rate": 0.7929999999999999
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PANEL",
+      "start": 147.736,
+      "seconds": 0.16,
+      "offset": 2.63017,
+      "rate": 0.866
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PISTON",
+      "start": 148.29,
+      "seconds": 2.71,
+      "offset": 0.6,
+      "rate": 0.87
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PANEL",
+      "start": 148.49,
+      "seconds": 0.16,
+      "offset": 0.759044,
+      "rate": 0.939
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PANEL",
+      "start": 149.244,
+      "seconds": 0.16,
+      "offset": 1.674856,
+      "rate": 1.012
+    },
+    {
+      "bus": "air",
+      "source": "NEW_RADAR",
+      "start": 153.11,
+      "seconds": 5.59,
+      "offset": 0.08,
+      "rate": 0.79
+    },
+    {
+      "bus": "air",
+      "source": "CARRIER",
+      "start": 157.86,
+      "seconds": 5.44,
+      "offset": 0.43,
+      "rate": 0.92
+    },
+    {
+      "bus": "fx",
+      "source": "SWITCH",
+      "start": 159.088,
+      "seconds": 0.23,
+      "offset": 0.883126,
+      "rate": 0.94
+    },
+    {
+      "bus": "fx",
+      "source": "RADIO",
+      "start": 159.12,
+      "seconds": 0.26,
+      "offset": 0.46,
+      "rate": 1
+    },
+    {
+      "bus": "fx",
+      "source": "RADIO",
+      "start": 161.69,
+      "seconds": 0.34,
+      "offset": 1.21,
+      "rate": 1
+    },
+    {
+      "bus": "air",
+      "source": "NEW_RADAR",
+      "start": 162.57,
+      "seconds": 4.97,
+      "offset": 0.1,
+      "rate": 0.92
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_SUIT",
+      "start": 165.92,
+      "seconds": 0.87,
+      "offset": 0.05,
+      "rate": 1.11
+    },
+    {
+      "bus": "fx",
+      "source": "NEW_PANEL",
+      "start": 166.528,
+      "seconds": 0.24,
+      "offset": 2.62834,
+      "rate": 0.93
+    },
+    {
+      "bus": "fx",
+      "source": "SERVO",
+      "start": 166.59,
+      "seconds": 1.26,
+      "offset": 0.67,
+      "rate": 0.79
+    },
+    {
+      "bus": "air",
+      "source": "CARRIER",
+      "start": 167.05,
+      "seconds": 6.51,
+      "offset": 0.04,
+      "rate": 0.98
+    },
+    {
+      "bus": "fx",
+      "source": "SWITCH",
+      "start": 167.758,
+      "seconds": 0.29,
+      "offset": 0.096071,
+      "rate": 0.83
+    },
+    {
+      "bus": "fx",
+      "source": "RADIO",
+      "start": 168.68,
+      "seconds": 0.24,
+      "offset": 0.09,
+      "rate": 1
+    }
+  ],
+  "files": {
+    "air-01.mp3": "2c7069732f7bc2952e423849f9b707c6aa69c5341e22023860a41e8e7ca21df2",
+    "air-02.mp3": "426a8229733315156b46ff9228c6c275747d94d29bfb87764fd1b0976edbabe0",
+    "air-03.mp3": "69aa02d4358952be3c26511caa34574a9a3ef168148d156df54d9284ee078ce5",
+    "air-04.mp3": "588c52f3a1dfc706236ea4ab9578f3d0690b93c6bef0f23463fc14e299d6263f",
+    "air-05.mp3": "fb7beeabf4872b252091b4bd575b711ad938186c9f9a67e45e9fe22bdbc1b012",
+    "air-06.mp3": "ce72cf19a1ad3bbb63ec5292afab476f37595a579359c20778d84981e85efc70",
+    "air-07.mp3": "67a9aaa0375f02eb24e7ce01f2f11b17c005701a6c9b34060bb2b5fd48c7e081",
+    "fx-01.mp3": "57f4dcb091eb02ca8464ecbf63c91fc476fa7ece26ceb505e450bf0e12e1897d",
+    "fx-02.mp3": "bd733e80ef3bf794fda8c4abcf83149a75e9608924bfd28637d0b2ca500ba19c",
+    "fx-03.mp3": "d04d88acbc4844acb868da98b689d5baaa45fb6378b81efaebffe5f078788635",
+    "fx-04.mp3": "6515cfcf9bf636907a87e60e489f0419ef5ac73681f4cd6fcc1d86ec931d9fbc",
+    "fx-05.mp3": "69f6bcacb93863bdd921df00f42af2b20b359e3a2fae5f58bffad4f47cb03cf1",
+    "fx-06.mp3": "a97eccbcbc9ca0d7c415c4391950dd28c5a1def0d64ee8b036674f7978e237a8",
+    "fx-07.mp3": "106ba5437f6c99f3e056d4545fc9254cb5291bcb284beb8ce47e19cb9f88921c"
+  }
+}

@@ -2,7 +2,7 @@ import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {plateIDs,platePath,pose,reviewIDs} from './plate-ids';
-import {shots,acts} from './edit';
+import {shots,acts,railIn} from './edit';
 import {stemPaths,selectedScore} from './stems';
 
 const data=(path)=>readFileSync('public/pv-review/'+path);
@@ -117,4 +117,25 @@ it('replaces both diegetic buses and preserves the selected voice and music in e
   if(source==='HELMET')expect(offset+seconds).toBeLessThan(2.1);
   expect(start>=93.5||start+seconds<=90.5).toBe(true);
  }
+});
+
+it('keeps the freight on the viaduct and the voice and score on their existing clocks',()=>{
+ const {files,events}=JSON.parse(data('p10/foley.json'));
+ expect(Object.keys(files)).toHaveLength(14);
+ for(const [i] of acts.entries()){
+  const old=stemPaths(i,'r4',true,'p5',5);
+  for(const part of stemPaths(i,'r4',true,'p10',5)){
+   if(part.bus==='air'||part.bus==='fx'){
+    const name=part.path.split('/').pop();
+    expect(part.path).toBe('./pv-review/p10/'+name);
+    expect(hash('p10/'+name)).toBe(files[name]);
+   }else expect(old).toContainEqual(part);
+  }
+ }
+ const freight=events.filter(e=>/RAIL|FREIGHT|BOGIE|BALLAST|ORE/.test(e.source));
+ expect(freight.length).toBeGreaterThan(8);
+ expect(Math.min(...freight.map(e=>e.start))).toBeCloseTo(railIn,5);
+ expect(freight.every(e=>e.start+e.seconds<26.5)).toBe(true);
+ expect(events.filter(e=>e.source==='KEYS')).toHaveLength(8);
+ expect(events.every(e=>e.start>=100||e.start+e.seconds<=90.5)).toBe(true);
 });

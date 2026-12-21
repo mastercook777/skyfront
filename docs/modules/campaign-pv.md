@@ -6,6 +6,15 @@
 
 制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。
 
+## 场景拟音 P10 · 0.5.446
+
+[175 秒纯拟音影片](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4) · [舷窗至矿车](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [带 R16 试录，无配乐](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene) · [登记](../../public/pv-review/p10/foley.json)
+
+- 原 R2 从 17.64 秒引入列车。P5 沿用首幕尾部，保留了第 18 秒的轮轨敲击。P10 从原素材重排两轨。舷窗跨过 18 秒时仍是气流，列车只从 23 秒 16 帧（按 24 fps 计）进画开始。固定接缝与前后转向架的距离按 3D 场景计算。
+- 06 吊装制动跟随发动机到位。港口到街面转向仰视，地图掠过地区时短暂听见当地环境。14 停航翻牌逐排停下，16 两架护航机分向掠过。17 闪光后保留延迟冲击。19 与 20 使用同一组液压声，接钢梁、锁握、开火、后坐和远处回声。空战后留出跑道的风。
+- 24 碰拳在 132.47 秒。25 打字分三组共八次，转头后收声。26 队旗、衣袖、戴盔与机库灯排分开处理。27 车队停下才有断讯。28 座舱动作后不提前播放弹射声。沿用正式游戏的出击交接。
+- 试映影片沿用 P9 的视频和字幕流，仅混环境与动作。Studio「无配乐」保留已选旁白及无线电通道。「拟音」只开环境与动作。保留原配乐对照和独立配音试录。等全套配音完成再合审配乐。
+
 ## 同一只手 P9 · 0.5.443
 
 [救援和射击](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) · [第五幕试录同看](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=19) · [舷窗](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04) · [连续观看](https://mastercook777.github.io/skyfront/pv-review/p9/skyfront-p9.mp4)

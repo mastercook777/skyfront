@@ -204,3 +204,7 @@ All four keep Scott Buckley’s [Signal to Noise](https://www.scottbuckley.com.a
 - B5 · [Flap2](https://peritune.com/blog/2019/09/11/flap2/) from 15.86 s
 
 Each 38 s mix runs from 117 to 155 s. The player blends the replacement into a copy of B between 119.0 and 153.4 s with 100 ms crossfades and retains the original decoded samples elsewhere.
+
+## Campaign PV P10 · sound edit
+
+The [offline queue](../tools/pv-audio/p10-jobs.json) uses the existing OpenMOSS model and code described above, 40 steps, no reference audio. The [edit](../tools/pv-audio/p10.py) uses local recordings from the R2, spot, detail and P10 batches, original filtered wind and lossless R2 opening, blast and cockpit handles. Run the lab launcher with the new queue and a fresh session. After preparing R2 lossless stems, run the edit with those four render directories in order. The [manifest](../public/pv-review/p10/foley.json) identifies used recordings, timing, seeds, model revision and output hashes. Adjacent acts share 250 ms of audio. The last act ends at 175 s. The P10 film copies P9 picture and subtitles with an effects-only stereo track. Music and voice approvals remain separate.

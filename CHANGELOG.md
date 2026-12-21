@@ -1,3 +1,7 @@
+## v0.5.446 — Campaign PV P10
+
+- [Hear all seven acts](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4). Train sound starts on the viaduct. Recut the physical effects to the engine lift, escorts, right arm, actors and cockpit. [Studio without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&listen=scene) keeps the selected voices. The film carries only air and effects.
+
 ## v0.5.445 — Lifeline · radio timing
 
 - [Play Red Span](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=relay). East Freight checks in before Lifter 06 calls for help. Duncan waits for the convoy to clear the ambush. [One defense pickup](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?listen=defense) stays in review.
