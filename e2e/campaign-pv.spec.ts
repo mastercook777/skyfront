@@ -494,3 +494,31 @@ test('R16 carries the approved fourth act into the dated title and seeks to the 
  await expect(page.locator('#link-life')).not.toHaveAttribute('href',/ash=r16/);
  expect(await read(page)).toBeNull();
 });
+
+test('B3 starts at the opening, shares P10 and Ash, and leaves the radio act unscored',async({page})=>{
+ test.setTimeout(135000);
+ const music:string[]=[];
+ page.on('request',r=>{if(r.url().includes('/music-0'))music.push(new URL(r.url()).pathname)});
+ await page.goto(new URL('campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3',base).href);
+ const canvas=page.locator('canvas');
+ await expect(canvas).toHaveAttribute('data-shot','01',{timeout:45000});
+ await expect(page.locator('[data-score=b3]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#link-life')).toHaveAttribute('href',/score=r4/);
+ for(const id of ['compare','plate-switch'])await expect(page.locator('#'+id)).not.toHaveAttribute('href',/score=b3/);
+ await page.click('#poster');
+ await expect.poll(()=>music.some(path=>path.endsWith('/b3/music-01.mp3'))).toBeTruthy();
+ await page.click('[data-id="23"]');
+ await expect(canvas).toHaveAttribute('data-shot','23',{timeout:30000});
+ await expect.poll(()=>music.some(path=>path.endsWith('/b3/music-06.mp3'))).toBeTruthy();
+ await page.click('[data-listen=scene]');
+ await expect(page.locator('[data-bus=music]')).toHaveValue('0');
+ await page.click('[data-listen=all]');
+ await page.click('[data-id="27"]');
+ await expect(canvas).toHaveAttribute('data-shot','27',{timeout:30000});
+ await page.waitForFunction(()=>Number(document.querySelector('canvas')?.dataset.time)>153.2);
+ expect(music.every(path=>/\/b3\/music-0[1-6]\.mp3$/.test(path))).toBeTruthy();
+ await page.click('[data-score=r4]');
+ await expect.poll(()=>music.some(path=>path.endsWith('/r3/music-07.mp3'))).toBeTruthy();
+ await expect(page.locator('#b3-credit')).toBeHidden();
+ expect(await read(page)).toBeNull();
+});

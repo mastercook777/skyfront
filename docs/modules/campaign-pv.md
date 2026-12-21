@@ -6,6 +6,12 @@
 
 制作人已于 2026-12-21 授权后续 PV 试听版自动推送。核对曲目授权、署名与声画同步后，沿用独立审片入口推送至 main，验证 GitHub Pages 实际播放并交付直达链接，无需逐版确认。保留原版对照，正式游戏与 Studio 采用哪一版仍由制作人选定。
 
+## B3 配乐试装 · 0.5.448
+
+[175 秒全片](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3) · [队员初见](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=23) · [独听](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=04&listen=music) · [曲目授权](../audio-credits.md#campaign-pv--b3-studio--2026-12-21)
+
+仅限原画 Studio 手动选择 B3，整片从零开始，按镜号也可直达。前六幕各一条纯音乐，从幕首对齐，幕尾有 100 ms 余量。15.80 秒渐入，152.98 秒收尽，第七幕不加载音乐。保留 P10 环境、动作和 Studio 已有的 R16 等试录。第二、三幕沿用交付电平，第四、五幕随 Ash 让位，独听不衰减。等全套旁白及无线电就位再定混音。默认 R4、165 秒、游戏、试听室历史片段均保持原样。
+
 ## 场景拟音 P10 · 0.5.446
 
 [175 秒纯拟音影片](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4) · [舷窗至矿车](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [带 R16 试录，无配乐](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene) · [登记](../../public/pv-review/p10/foley.json)
@@ -85,7 +91,7 @@
 
 ## 配乐试映 03 · 2026-12-21
 
-[B3 管弦乐](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html?mix=b3) · [B4 钢琴与弦乐](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html) · [B5 电吉他与小提琴](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html?mix=b5) · [原 B](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html?mix=b)。B1、B2 均未通过。玩家此刻初识队员，跟着他们期待第一次出发。避免胜利收尾或提前暗示命运。默认从 110 秒进入 B4，鼓点跟着伸拳动作进场。用原 B 的 P4 画面、旁白、现场声及前两段配乐，比较 119.20–153.15 秒的替换段落。保留原 B 的响度。仅供听审，尚未选定，未接入 Studio 或游戏。
+[B3 管弦乐](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html?mix=b3) · [B4 钢琴与弦乐](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html) · [B5 电吉他与小提琴](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html?mix=b5) · [原 B](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html?mix=b)。B1、B2 均未通过。玩家此刻初识队员，跟着他们期待第一次出发。避免胜利收尾或提前暗示命运。默认从 110 秒进入 B4，鼓点跟着伸拳动作进场。用原 B 的 P4 画面、旁白、现场声及前两段配乐，比较 119.20–153.15 秒的替换段落。保留原 B 的响度。B3 已进入 Studio 试装，保留这里的 P4 对照。
 
 ## 配乐试映 02 · 2026-12-21
 

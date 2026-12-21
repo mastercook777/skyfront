@@ -4,19 +4,21 @@ import type {Bus} from './mix';
 type Stem={controller:AbortController,buffer?:AudioBuffer,pending?:Promise<void>};
 type Voice={gain:number,src:AudioBufferSourceNode,level:GainNode,origin:number,driftSince?:number};
 export const layers=['music','air','fx'] as const;
-export type Score='r2'|'r3'|'r4'|'ace-a'|'ace-b';
+export type Score='r2'|'r3'|'r4'|'ace-a'|'ace-b'|'b3';
 export const groundedLab=(url:Pick<Location,'pathname'|'search'>=location)=>{
  const query=new URLSearchParams(url.search);
  return url.pathname?.endsWith('/campaign-pv-studio.html')&&query.get('lab')==='grounded'&&query.get('cut')!=='165';
 };
 export function selectedScore(url:Pick<Location,'pathname'|'search'>=location):Score{
- const score=new URLSearchParams(url.search).get('score');
+ const query=new URLSearchParams(url.search),score=query.get('score');
  if(groundedLab(url))return score==='ace-a'||score==='ace-b'?score:'r3';
- const query=new URLSearchParams(url.search);
+ if(score==='b3'&&query.get('plates')==='1'&&query.get('cut')!=='165'){
+  return url.pathname?.endsWith('/campaign-pv-studio.html')?'b3':'r4';
+ }
  if(query.get('cut')!=='165'&&(score==='r4'||(!score&&query.get('plates')==='1')))return 'r4';
  return score==='r2'?'r2':'r3';
 }
-export const baseScore=(score:Score)=>score==='r4'?'r4':score==='r2'?'r2':'r3';
+export const baseScore=(score:Score)=>score==='r4'||score==='b3'?'r4':score==='r2'?'r2':'r3';
 export function ashReview(url:Pick<Location,'pathname'|'search'>):AshReview{
  const q=new URLSearchParams(url.search);
  if(!url.pathname?.endsWith('/campaign-pv-studio.html')||q.get('plates')!=='1'||q.get('cut')==='165'||groundedLab(url))return 0;
@@ -25,8 +27,8 @@ export function ashReview(url:Pick<Location,'pathname'|'search'>):AshReview{
 type Part={bus:Bus,path:string,start?:number};
 export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean|'p5'|'p10'=false,review:AshReview=0):Part[]{
  const id=acts[index].id;
- const music=score==='r4'?(['04','05','06'].includes(id)?'r4':'r3'):id==='04'?score:baseScore(score);
- const parts:Part[]=layers.filter(b=>b!=='music'||index!==0).map(bus=>{
+ const music=score==='b3'?'b3':score==='r4'?(['04','05','06'].includes(id)?'r4':'r3'):id==='04'?score:baseScore(score);
+ const parts:Part[]=layers.filter(b=>b!=='music'||(score==='b3'?id!=='07':index!==0)).map(bus=>{
   const spot=plates&&(bus==='air'?index<4:bus==='fx'&&[1,4,5,6].includes(index));
   const folder=bus==='music'?music:typeof plates==='string'?plates:spot?'plates':'r2';
   return {bus,path:'./pv-review/'+folder+'/'+bus+'-'+id+'.mp3'};
@@ -129,10 +131,10 @@ export class ReviewStems{
     if(clock>=offset&&Math.abs(clock-t)<.145)t=clock;
    }
   }
-  // Keep the old cue playing until its replacement can start on this frame.
+  // Never let the placeholder leak into a B3 audition, even if its load fails.
   if(this.score!==this.requested){
    const music=stemPaths(this.index,this.requested).find(x=>x.bus==='music');
-   if(!music||this.cache.get(music.path)?.buffer){
+   if(!music||this.cache.get(music.path)?.buffer||this.requested==='b3'){
     this.score=this.requested;this.index=-1;this.warm(s);
    }
   }
@@ -185,22 +187,27 @@ export class ReviewStems{
    let gain=voiced&&bus==='fx'&&s.id==='03'?.43:1;
    // Keep the score and port machinery behind Ash. Solo stems stay at unity.
    if(voiced&&this.index===1&&this.endedNarration!==narration.path){
-    if(bus==='music')gain=.55;
+    if(bus==='music'&&this.score!=='b3')gain=.55;
     if(bus==='fx')gain=.6;
    }
    // Leave the map reveal at full level. Fade under the first words.
-   if(voiced&&this.index===2&&this.endedNarration!==narration.path&&bus==='music'&&t-offset>=visionsStart-.12)gain=.58;
+   // B3 already carries the narration envelope for acts II and III.
+   if(this.score!=='b3'&&voiced&&this.index===2&&this.endedNarration!==narration.path&&bus==='music'&&t-offset>=visionsStart-.12)gain=.58;
    // Keep the authorization ping and escort audible under the narrator.
    // The 90 s music cut and the 93.51 s impact retain the P7 master levels.
    if(voiced&&this.index===3&&s.id!=='17'){
-    if(bus==='music')gain=.46;
+    if(bus==='music')gain=this.score==='b3'?.53:.46;
     if(bus==='fx')gain=s.id==='16'?.38:.62;
    }
    // Carry the hydraulic movement through the cut but keep the rifle and
    // flyover behind Ash. Leave the runway wind and solo stems untouched.
    if(voiced&&this.index===4){
     const admission=s.id==='21'&&t>=114.26;
-    if(bus==='music')gain=admission?.18:.40;
+    if(bus==='music'){
+     // B3 peaks on the lead-in to Ash's admission. Leave room for
+     // the flyby, then ease down before the first quiet syllable.
+     gain=this.score==='b3'?.64-.32*Math.min(1,Math.max(0,(t-112.80)/.56)):admission?.18:.40;
+    }
     if(bus==='fx')gain=admission?.14:s.id==='19'?.60:s.id==='22'?1:.33;
    }
    play(path,bus,this.cache.get(path)?.buffer,t-offset-start,gain);

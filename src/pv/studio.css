@@ -33,6 +33,8 @@ details{margin:17px 0;padding-top:12px;border-top:1px solid var(--edge)}details 
 #editions{justify-content:space-between;font-size:13px}
 #editions a:last-child{color:var(--accent)}
 #scores{display:flex;gap:6px;margin:8px 0}
+#scores:has([data-score=b3]){display:grid;grid-template-columns:repeat(2,1fr)}
+#b3-credit{font-size:.82em;line-height:1.6;margin:6px 0 10px}
 #scores button,#mixes button{flex:1;padding:6px 0;font-weight:600;min-height:36px}
 #scores [aria-pressed=true]{color:#baf1ff;border-color:#82c8df;background:#173648}
 #mixes [aria-pressed=true]{background:#f1c88b;color:#101926;border-color:#f1c88b}

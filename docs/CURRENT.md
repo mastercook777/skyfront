@@ -1,10 +1,10 @@
-# Current handoff — v0.5.447
+# Current handoff — v0.5.448
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## Campaign PV P10 · 2026-12-21
 
-[Effects film](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4) · [Window to freight](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [Ash audition without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene). P9 picture, P10 air and effects. Wait for the complete voice edit before the next scoring pass. Keep radio and music sign-off separate.
+[Effects film](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4) · [Window to freight](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [Ash audition without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene). P9 picture, P10 air and effects. Keep radio and music sign-off separate.
 
 ## Campaign PV P9 · 2026-12-21
 
@@ -14,17 +14,13 @@ Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [
 
 [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-valley&lang=en&cut=watch) · [Timing](modules/lifeline-cues.md). [08B](https://mastercook777.github.io/skyfront/lifeline-script/d02.html?listen=defense) approved and integrated. Scripted victory with six rescued, one first-wave warning and all 13 recordings played. Phone playthrough and Mission 02 remain open.
 
-## PV · departure music review · 2026-12-21
+## PV · B3 Studio audition · 2026-12-21
 
-[Listen on P4](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html). B1 and B2 were declined. The crew should feel excited to fly together, unaware of later events. Compare B3 (orchestra), B4 (piano into drums, default) and B5 (electric guitar and violin) with B. Awaiting selection. Production and Studio unchanged.
-
-## PV · B ending review · 2026-12-21
-
-[Compare B1, B2 and original B](https://mastercook777.github.io/skyfront/pv-review/listening/ending.html). Producer prefers B's sectional approach and Juggernaut. Keep the first two cues. Pathfinder felt like victory too early. Both replacement endings await review on the same P4 picture.
+[175 s Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3) · [Crew from 119 s](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3&shot=23). B3 selected for trial with P10 and Ash through R16. Original R4 default, game and 165 s edit unchanged. Build and 142 focused tests passed. Wait for complete VO before final mixing.
 
 ## PV · music review 01 · 2026-12-20
 
-[Listening room](https://mastercook777.github.io/skyfront/pv-review/listening/) compares three edited scores with the same P4 voices and Foley plus a control. A–C are unselected. Timings and credits are in the [PV module](modules/campaign-pv.md). The existing Studio mix remains unchanged.
+[Listening room](https://mastercook777.github.io/skyfront/pv-review/listening/) compares three edited scores with the same P4 voices and Foley plus a control. A–C are unselected. Timings and credits are in the [PV module](modules/campaign-pv.md). The default Studio mix remains unchanged.
 
 ## PV · picture and Foley review · 2026-12-21
 

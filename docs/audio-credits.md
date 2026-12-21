@@ -193,6 +193,14 @@ Producer selection [P04-R10-ASH-VISIONS](https://github.com/mastercook777/skyfro
 
 All choices use the existing B audio for the first two cues, [Signal to Noise](https://www.scottbuckley.com.au/library/signal-to-noise/) and [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/). The control retains [Pathfinder](https://www.scottbuckley.com.au/library/pathfinder/). From 119.20 to 153.15 s B1 reprises Signal to Noise from source time 37.10 s and B2 uses [Emergent](https://www.scottbuckley.com.au/library/emergent/) from 0.98 s. Two 38-second stereo mix excerpts include handles from 117 to 155 s. The player copies B and blends in the alternatives between 119.0 and 153.4 s, including 100 ms fades at both boundaries.
 
+## Campaign PV · B3 Studio · 2026-12-21
+
+[Optional Studio screening](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&score=b3). Music by [Scott Buckley](https://www.scottbuckley.com.au/) and [PeriTune](https://peritune.com/about/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Excerpts edited for timing, fades and levels. Credit the artists, works, source links and licence with published video. No Content ID registration.
+
+- 15.80–73.86 s · [Signal to Noise](https://www.scottbuckley.com.au/library/signal-to-noise/) by Scott Buckley, from 32.80 s.
+- 74.98–90.10 and 106.77–116.23 s · [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/) by Scott Buckley, from 16.75 and 202.08 s.
+- 119.20–152.98 s · [Zephyr Fields](https://peritune.com/blog/2024/01/20/zephyr_fields/) by PeriTune, from 10.70 s. Faded out before the radio scene.
+
 ## Campaign PV · Listening room 03 · 2026-12-21
 
 [Review](https://mastercook777.github.io/skyfront/pv-review/listening/sky.html) · Music by [PeriTune](https://peritune.com/about/) and [Scott Buckley](https://www.scottbuckley.com.au/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Excerpts edited, level-matched, faded and mixed with P4 effects for the picture. Credit the selected titles and artists in video descriptions. No audio fingerprint registration.

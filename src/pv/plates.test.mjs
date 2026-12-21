@@ -7,6 +7,24 @@ import {stemPaths,selectedScore} from './stems';
 
 const data=(path)=>readFileSync('public/pv-review/'+path);
 const hash=(path)=>createHash('sha256').update(data(path)).digest('hex');
+it('isolates B3 to explicit 175 s plate screenings, with clean P10 and no act VII music',()=>{
+ const studio='https://example.org/skyfront/campaign-pv-studio.html';
+ const q='?plates=1&ash=r16&score=b3';
+ expect(selectedScore(new URL(studio+q))).toBe('b3');
+ expect(selectedScore(new URL(studio+'?score=b3'))).toBe('r3');
+ expect(selectedScore(new URL(studio+q+'&cut=165'))).toBe('r3');
+ expect(selectedScore(new URL(studio+q+'&lab=grounded'))).toBe('r3');
+ expect(selectedScore(new URL('https://example.org/skyfront/'+q))).toBe('r4');
+ for(const i of acts.keys()){
+  const parts=stemPaths(i,'b3',true,'p10',5);
+  const rest=parts=>parts.filter(p=>p.bus!=='music');
+  expect(rest(parts)).toEqual(rest(stemPaths(i,'r4',true,'p10',5)));
+  const path='b3/music-'+acts[i].id+'.mp3';
+  expect(parts.filter(p=>p.bus==='music')).toEqual(i<6?[{bus:'music',path:'./pv-review/'+path}]:[]);
+  if(i<6)expect(data(path).length).toBeGreaterThan(100000);
+ }
+});
+
 it('binds every CG in the edit and resolves the three independent reactions',()=>{
  const files=new Map();
  for(const folder of ['r2','plates']){
