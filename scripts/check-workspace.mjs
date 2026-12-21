@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync,readFileSync,statSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync,statSync} from 'node:fs';
 import {Script} from 'node:vm';
 const html=readFileSync('public/workspace.html','utf8');
 new Script(readFileSync('public/workspace.js','utf8'));
@@ -25,6 +25,12 @@ console.log('Workspace destinations and JS syntax verified');
 
 import {execFileSync} from 'node:child_process';
 assert.ok(ids.includes('campaign-pv'));
+for(const path of readdirSync('public/pv-review',{recursive:true})){
+ assert.ok(!/\.mp4$/i.test(path),'Keep PV recordings out of public assets: '+path);
+}
+for(const path of ['campaign-pv.html',...['index','sky','ending'].map(name=>'pv-review/listening/'+name+'.html')]){
+ assert.doesNotMatch(readFileSync('public/'+path,'utf8'),/\.mp4\b/i,'Use live playback in '+path);
+}
 for(const href of ['./campaign-pv-studio.html','./?preview=lifeline-pv']){
  assert.ok(html.includes('href="'+href+'"'));
  assert.ok(readFileSync('public/campaign-pv.html','utf8').includes('href="'+href+'"'));

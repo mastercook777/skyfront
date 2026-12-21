@@ -1,10 +1,10 @@
-# Current handoff — v0.5.459
+# Current handoff — v0.5.460
 
 Updated 2026-12-21. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Developer workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
 ## Campaign PV · P15 · 2026-12-21
 
-[Film](https://mastercook777.github.io/skyfront/pv-review/p15/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p15) · [First mission](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p15). 187 s with the B3 picture mix. The live Studio fixes the hair overlay for previous cuts as well. Archived films remain unchanged. [Notes](modules/campaign-pv.md#p15).
+[Film](https://mastercook777.github.io/skyfront/pv-review/p15/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p15) · [First mission](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p15). 187 s with the B3 picture mix. The live Studio fixes the hair overlay for previous cuts as well. [Earlier versions](https://mastercook777.github.io/skyfront/campaign-pv.html#replay) now play from code. The full Git history supplies P1–P10 and the P4 renderer for all three listening rooms. Keep recording exports out of public assets. [Notes](modules/campaign-pv.md#p15).
 
 ## Campaign PV · P14 · 2026-12-21
 
@@ -30,11 +30,11 @@ Pre-rendered the transport on the private WebGL surface. Direct entry from shot 
 
 ## Campaign PV P10 · 2026-12-21
 
-[Effects film](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4) · [Window to freight](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [Ash audition without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene). P9 picture, P10 air and effects. Keep radio and music sign-off separate.
+[Effects film](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p10&listen=foley) · [Window to freight](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [Ash audition without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene). P9 picture, P10 air and effects. Keep radio and music sign-off separate.
 
 ## Campaign PV P9 · 2026-12-21
 
-[Shot 19](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) · [Window](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04) · [Film](https://mastercook777.github.io/skyfront/pv-review/p9/skyfront-p9.mp4). One continuous right-arm extension in shot 20. Carry the audio clock across loaded acts. Keep the P8 flag and live flight deck. The film uses the first three Ash tracks. R14 and R16 remain available separately in Studio.
+[Shot 19](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) · [Window](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04) · [Film](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p9). One continuous right-arm extension in shot 20. Carry the audio clock across loaded acts. Keep the P8 flag and live flight deck. The film uses the first three Ash tracks. R14 and R16 remain available separately in Studio.
 
 ## Campaign priorities · 2026-12-21
 
@@ -50,7 +50,7 @@ Pre-rendered the transport on the private WebGL surface. Direct entry from shot 
 
 ## PV · picture and Foley review · 2026-12-21
 
-[P8 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Film](https://mastercook777.github.io/skyfront/pv-review/p8/skyfront-p8.mp4) · [Unit 072 to controls](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff). Select Campaign. The separate session starts on shot 26. Check the [production deck handoff](modules/campaign-pv.md), flight-deck source and carried audio. Final voices, music, art approval and hardware checks remain open.
+[P8 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [Film](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p8) · [Unit 072 to controls](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff). Select Campaign. The separate session starts on shot 26. Check the [production deck handoff](modules/campaign-pv.md), flight-deck source and carried audio. Final voices, music, art approval and hardware checks remain open.
 
 ## Act IV · 2026-12-20
 

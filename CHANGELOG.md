@@ -1,3 +1,7 @@
+## v0.5.460 — Live PV replays
+
+- [Replay library](https://mastercook777.github.io/skyfront/campaign-pv.html#replay) · [P15](https://mastercook777.github.io/skyfront/pv-review/p15/). Retired 17 recordings (749 MB). Earlier cuts share assets, the three listening rooms render P4 against their own mixes, and P13–P15 use Studio's live player.
+
 ## v0.5.459 — The Sky We Shared · P15
 
 - [Film](https://mastercook777.github.io/skyfront/pv-review/p15/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p15) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p15). Let the shock decay, hold on Ash after his admission and return to the cabin before the briefing. Mixed B3 to the new 187-second cut. Rose's turn now uses the original hair contours in all live reviews.
@@ -53,7 +57,7 @@
 
 ## v0.5.446 — Campaign PV P10
 
-- [Hear all seven acts](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4). Train sound starts on the viaduct. Recut the physical effects to the engine lift, escorts, right arm, actors and cockpit. [Studio without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&listen=scene) keeps the selected voices. The film carries only air and effects.
+- [Hear all seven acts](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p10&listen=foley). Train sound starts on the viaduct. Recut the physical effects to the engine lift, escorts, right arm, actors and cockpit. [Studio without music](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&listen=scene) keeps the selected voices. The film carries only air and effects.
 
 ## v0.5.445 — Lifeline · radio timing
 
@@ -65,7 +69,7 @@
 
 ## 0.5.443 · Campaign PV P9
 
-- [Review the new shot](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) or [watch the film](https://mastercook777.github.io/skyfront/pv-review/p9/skyfront-p9.mp4). The recovery machine reaches, aims and fires in one move. The window cut carries wind and engine sound across the change of act.
+- [Review the new shot](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) or [watch the film](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p9). The recovery machine reaches, aims and fires in one move. The window cut carries wind and engine sound across the change of act.
 
 ## v0.5.444 — Lifeline · Red Span radio
 
@@ -73,7 +77,7 @@
 
 ## Campaign PV · Ash R16
 
-- Marked Act IV approved. [Watch Act V from the horizon flash](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r16.mp4) or [hear both acts](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R16-ASH-RUNWAY). Separate P8 review with English and Chinese cues.
+- Marked Act IV approved. [Watch Act V from the horizon flash](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&ash=r16&listen=scene) or [hear both acts](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R16-ASH-RUNWAY). Separate P8 review with English and Chinese cues.
 
 ## Lifeline · Voice Lab P05
 
@@ -106,12 +110,12 @@
 
 ## v0.5.440 — Campaign PV · From cockpit to catapult
 
-- [P7 film](https://mastercook777.github.io/skyfront/pv-review/p7/skyfront-p7.mp4) · [Play from Red Span](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff). Follow the wing into a registered cabin view. Rebuild the patrol pair, engine fittings and carrier stance. The crane takes the load before the hand withdraws. Extend the English date cue and let the helmet carry 072.
+- [P7 film](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p7) · [Play from Red Span](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff). Follow the wing into a registered cabin view. Rebuild the patrol pair, engine fittings and carrier stance. The crane takes the load before the hand withdraws. Extend the English date cue and let the helmet carry 072.
 - Hand the live PV to the actual launch rail, climb and descent. Skip goes to field control. Keep the two-shot session separate from saved campaign progress.
 
 ## v0.5.439 — Campaign PV · The coast and the flight line
 
-- [Play P6](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) or [review the seven acts](https://mastercook777.github.io/skyfront/campaign-pv.html#record). A continuous airliner pass leads into the cabin. New relief art anchors the airways, and the pressure wave reaches shore with the existing delayed blast.
+- [Play P6](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p6) or [review the seven acts](https://mastercook777.github.io/skyfront/campaign-pv.html#record). A continuous airliner pass leads into the cabin. New relief art anchors the airways, and the pressure wave reaches shore with the existing delayed blast.
 - The pilots trade a look before the fist bump. The hangar now borrows the production transfer, lift and lock. The [mission](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) retains the launch. Voice, music trials and the 175 second cut are unchanged.
 
 ## Lifeline · Director’s script 01
@@ -128,7 +132,7 @@
 
 ## v0.5.438 — Campaign PV · From the runway to Red Span
 
-- [Watch P5](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) or [play the subtitled capture](https://mastercook777.github.io/skyfront/pv-review/p5/skyfront-p5.mp4). The passenger flight now cuts on the engine pass. An industrial rescue unit carries the rifle, and the landing leads into the ruined terminal.
+- [Watch P5](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) or [play the subtitled capture](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p5). The passenger flight now cuts on the engine pass. An industrial rescue unit carries the rifle, and the landing leads into the ruined terminal.
 - New carrier, hangar, bridge and cockpit art link the flight line to [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en). All seven acts have new action and ambience mixes. The selected Ash takes, score and campaign saves are unchanged.
 
 ## v0.5.437 — Lifeline · Field signals

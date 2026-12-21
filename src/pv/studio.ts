@@ -67,7 +67,20 @@ if(lab){
  group.querySelector('[data-score="r2"]')!.remove();
  group.insertAdjacentHTML('beforeend','<button data-score="ace-a">ACE A</button><button data-score="ace-b">ACE B</button>');
 }
+const film=director&&url.searchParams.get('view')==='film';
+if(film){
+ root.classList.add('film');
+ const review=document.createElement('a');
+ review.id='review';review.textContent='逐镜审阅 ↗';
+ root.querySelector('nav')!.prepend(review);
+ root.querySelector('header b')!.textContent='SKYFRONT';
+ root.querySelector('section')!.append(el('b3-credit'));
+}
 const links=()=>{
+ if(film){
+  const review=new URL(url);review.searchParams.delete('view');
+  el<HTMLAnchorElement>('review').href=review.href;
+ }
  const compare=el<HTMLAnchorElement>('compare'),other=new URL(url);other.searchParams.delete('art');
  other.searchParams.set('cut',legacy?'175':'165');other.searchParams.delete('listen');other.searchParams.delete('ash');
  if(other.searchParams.get('score')==='b3')other.searchParams.delete('score');
@@ -105,9 +118,9 @@ const links=()=>{
   mp3.href='./pv-review/'+version+(lab?'/grounded.mp3':'/preview.mp3');
   if(lab)mp3.textContent='独听 15 秒 ↗';
   else if(motion){
-   mp3.href='./pv-review/p10/skyfront-p10.mp4';
-   mp3.textContent='P10 拟音存档 ↗';
-   if(director){mp3.href=breathing?'./pv-review/p15/':extended?'./pv-review/p14/':'./pv-review/p13/';mp3.textContent='观看完整影片 ↗'}
+   mp3.href='./campaign-pv-studio.html?plates=1&lang=en&archive=p10&listen=foley';
+   mp3.textContent='P10 实时拟音 ↗';
+   if(director){mp3.href=breathing?'./pv-review/p15/':extended?'./pv-review/p14/':'./pv-review/p13/';mp3.textContent='从头观看 ↗'}
   }
   for(const b of root.querySelectorAll<HTMLButtonElement>('[data-score]'))b.ariaPressed=String(b.dataset.score===version);
  }

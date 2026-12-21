@@ -385,7 +385,7 @@ test('P10 flyby, runway, carrier and cockpit survive non-linear review with the 
  for(const id of ['voice','air','fx'])await expect(page.locator('[data-bus='+id+']')).toHaveValue('1');
  await page.click('[data-listen=foley]');
  await expect(page.locator('[data-bus=voice]')).toHaveValue('0');
- await expect(page.locator('#mp3')).toHaveAttribute('href',/p10\/skyfront-p10\.mp4/);
+ await expect(page.locator('#mp3')).toHaveAttribute('href',/archive=p10&listen=foley/);
  await expect.poll(()=>received.has('air-01.mp3')&&received.has('fx-01.mp3'),{timeout:15000}).toBe(true);
  expect(errors).toEqual([]);
  expect(await read(page)).toBeNull();

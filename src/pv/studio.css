@@ -61,3 +61,21 @@ details{margin:17px 0;padding-top:12px;border-top:1px solid var(--edge)}details 
 
 #plate-switch{display:block;text-align:center;background:#183549;color:#beeaff;border:1px solid #406275;border-radius:5px;font-size:13px;line-height:1.45;padding:10px 4px;margin:12px 0 6px}
 #plate-switch:hover{background:#25495e}
+
+/* Lean playback uses the same canvas, sound and clock as Studio. */
+#studio.film{max-width:1500px}
+.film .workspace{display:block}
+.film :is(aside,#cuts,#prev,#next,#loop,#step,#back,#note,#shot,#range,#restart){display:none}
+.film .transport{display:flex;justify-content:center;align-items:center;gap:8px}
+.film .transport>*{width:auto;flex:0 0 auto;order:0}
+.film #tc{font-size:12px;margin:0}
+.film .caption{margin:6px 0 14px;padding:0;border:0}
+.film #b3-credit{color:#aecadc;font-size:13px}
+.film #screen:not(.expanded):not(:fullscreen){max-height:calc(100dvh - 197px);margin:auto;width:auto}
+@media(max-width:680px){.film header{display:flex}.film .transport{gap:4px}.film .transport button{padding:6px 8px}}
+@media(orientation:landscape) and (max-height:540px){
+ #studio.film{padding:0}
+ .film header{display:none}
+ .film #screen:not(.expanded):not(:fullscreen){height:100dvh;max-height:none}
+ .film .caption,.film #b3-credit{margin:12px}
+}

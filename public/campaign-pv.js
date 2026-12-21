@@ -61,7 +61,7 @@
  }
  function render(initial){
   const hash=location.hash.slice(1);
-  const section=['codex','record','assets'].includes(hash)?hash:hash.startsWith('asset-')?'assets':'board';
+  const section=['codex','record','assets','replay'].includes(hash)?hash:hash.startsWith('asset-')?'assets':'board';
   document.querySelectorAll('.pane').forEach(e=>e.hidden=e.id!==section||(!data&&['board','assets'].includes(section)));
   document.querySelectorAll('nav a').forEach(e=>current(e,e.hash==='#'+section));
   document.querySelector('.selected')?.classList.remove('selected');

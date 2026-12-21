@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skyfront · 404</title>
+<style>body{background:#0a111a;color:#e9eff3;margin:12vh 8vw;font:16px system-ui}a{color:#ffd28c}</style>
+<h1>Skyfront</h1><p>页面不存在 · Page not found</p>
+<script>
+const routes={
+  "skyfront-416.mp4": "campaign-pv-studio.html?lang=en&cut=165",
+  "r2/skyfront-r2.mp4": "campaign-pv-studio.html?lang=en&score=r2",
+  "plates/skyfront-p1.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p1",
+  "acting/skyfront-p2.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p2",
+  "acting/skyfront-p3.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p3",
+  "acting/skyfront-p4.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p4",
+  "p5/skyfront-p5.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p5",
+  "p6/skyfront-p6.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p6",
+  "p7/skyfront-p7.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p7",
+  "p8/skyfront-p8.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p8",
+  "p9/skyfront-p9.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p9",
+  "p10/skyfront-p10.mp4": "campaign-pv-studio.html?lang=en&plates=1&archive=p10&listen=foley",
+  "voice/skyfront-ash-r14.mp4": "campaign-pv-studio.html?lang=en&plates=1&ash=r14&listen=scene",
+  "voice/skyfront-ash-r16.mp4": "campaign-pv-studio.html?lang=en&plates=1&ash=r16&listen=scene",
+  "p13/skyfront.mp4": "campaign-pv-studio.html?lang=en&plates=1&ash=r23&score=b3&edition=p13&view=film",
+  "p14/skyfront.mp4": "campaign-pv-studio.html?lang=en&plates=1&ash=r23&score=b3&edition=p14&view=film",
+  "p15/skyfront.mp4": "campaign-pv-studio.html?lang=en&plates=1&ash=r23&score=b3&edition=p15&view=film"
+};
+const path=location.pathname.split('/pv-review/');
+if(path.length===2&&Object.hasOwn(routes,path[1])){
+ const dest=new URL(path[0]+'/'+routes[path[1]],location.origin);
+ if(dest.origin===location.origin)location.replace(dest);
+}
+</script></html>

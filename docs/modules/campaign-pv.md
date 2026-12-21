@@ -2,6 +2,14 @@
 
 2026-12-20 · V0.1。范围为《我们曾共享的天空》。[导演母稿](../narrative/PV.md)拥有中文台词、镜号、画面与预排时间，[英文表演稿 V1.0](../narrative/PV-EN.md)提供英文旁白和无线电，[Codex 委托](../briefs/campaign-pv.md)定义执行与交付。[研发记录](https://mastercook777.github.io/skyfront/campaign-pv.html)与[逐镜 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html)分开。适用 [Campaign](campaign.md)、[美术方向](art-direction.md)、[2D](hud-art.md)、[Voice Lab](voice-lab.md) 与 [资产登记](../../art/README.md)。
 
+## 实时回看
+
+2026-12-21 · 0.5.460 · [历代回看](https://mastercook777.github.io/skyfront/campaign-pv.html#replay)。移除 17 份录屏，共 749,125,483 字节。后续只发布实时演出。下方历史记录中的成片链接已迁移，旧文件地址仅供浏览器跳转，无法下载。Git 提交历史保留。
+
+- R1、R2、P11 至 P15 及 Ash 试听通过 Studio 参数回放。P13 至 P15 的连播视图与逐镜审阅共用时间轴、画面和分轨。
+- 完整克隆运行 `npm run build` 或 `npm run dev`，由 `scripts/build-pv-history.mjs` 按提交提取 P1 至 P10 的演出代码。产物按需加载，共享现有美术和音频，素材修订后细节可与旧录屏不同。浅克隆缺少历史提交时仍可运行当前 Studio。
+- 配乐试听室按 P4 的 175 秒画面回放，试听音轨独立计时，不叠加 Studio 音频。
+
 ## P15
 
 2026-12-21 · 0.5.459 · [完整影片](https://mastercook777.github.io/skyfront/pv-review/p15/) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r23&score=b3&edition=p15) · [生命线联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&ash=r23&score=b3&edition=p15) · [剪辑与混音 3abff2d](https://github.com/mastercook777/skyfront/commit/3abff2d)。英文配音、双语审阅。七幕、28 镜、187 秒、4488 帧。原有入口与战役默认值不变。
@@ -10,7 +18,7 @@
 |---|---|
 | 17→18 | 加 1.50 秒。冲击仍在 96.51 秒到岸。让同一段低频尾声持续到黑场，99.50 秒转入纪年。 |
 | 22→23 | 加 1.75 秒。保留落地、抬眼和自白的相对时点。风声和面罩左侧的光把视线带向 129.25 秒的航母。 |
-| Rose · 25 | 去掉脱离原画的后发和鬓角笔画，取消脸前漂浮颗粒，逐帧检查转头和微笑。原 P12 的 137.50 秒对应 P15 的 147.75 秒。旧 Studio 也使用修复后的合成，已发布的旧电影保留原样。 |
+| Rose · 25 | 去掉脱离原画的后发和鬓角笔画，取消脸前漂浮颗粒，逐帧检查转头和微笑。原 P12 的 137.50 秒对应 P15 的 147.75 秒。P11 至 P15 共用修复后的合成。 |
 | 26→27 | 加 1.75 秒。锁盔照旧，160.39 秒开始回到舷窗。配乐先退，气流最后退，165.00 秒从深蓝转入地图。第七幕保留无线电和现场声。 |
 
 采用 B3 的原有三首授权选段。音乐、环境和动作按整句话与画面落点调整，保留九条人声原速。P15 的 fx-04 将冲击的前 1.5 秒尾声接到第四幕后，fx-05 移除已经播过的部分，补回救援前的空白。air-05 在风声平稳处交叉延续 1.75 秒。Studio 和成片共用 director.ts 的推子曲线。AAC 成片综合响度 −17.6 LUFS，真峰值 −2.2 dBTP。旧版时间轴仍可对照。
@@ -89,7 +97,7 @@
 
 ## 场景拟音 P10 · 0.5.446
 
-[175 秒纯拟音影片](https://mastercook777.github.io/skyfront/pv-review/p10/skyfront-p10.mp4) · [舷窗至矿车](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [带 R16 试录，无配乐](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene) · [登记](../../public/pv-review/p10/foley.json)
+[175 秒纯拟音影片](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p10&listen=foley) · [舷窗至矿车](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04&listen=foley) · [带 R16 试录，无配乐](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=01&listen=scene) · [登记](../../public/pv-review/p10/foley.json)
 
 - 原 R2 从 17.64 秒引入列车。P5 沿用首幕尾部，保留了第 18 秒的轮轨敲击。P10 从原素材重排两轨。舷窗跨过 18 秒时仍是气流，列车只从 23 秒 16 帧（按 24 fps 计）进画开始。固定接缝与前后转向架的距离按 3D 场景计算。
 - 06 吊装制动跟随发动机到位。港口到街面转向仰视，地图掠过地区时短暂听见当地环境。14 停航翻牌逐排停下，16 两架护航机分向掠过。17 闪光后保留延迟冲击。19 与 20 使用同一组液压声，接钢梁、锁握、开火、后坐和远处回声。空战后留出跑道的风。
@@ -98,12 +106,12 @@
 
 ## 同一只手 P9 · 0.5.443
 
-[救援和射击](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) · [第五幕试录同看](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=19) · [舷窗](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04) · [连续观看](https://mastercook777.github.io/skyfront/pv-review/p9/skyfront-p9.mp4)
+[救援和射击](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=19) · [第五幕试录同看](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=19) · [舷窗](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&shot=04) · [连续观看](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p9)
 
 - 保留 106 秒的掌心匹配剪辑。撤掉 107.33 秒反打。第 20 镜同侧后移，工程机右臂从屈肘到接近伸直，食指压下，109.58 秒开火。以右肩和腕轴解算肘位，枪口投影控制烟与光。后坐传到肩，留出回稳动作。
 - 04 内提前绘制 05 航路机群。正常连播时，已解码的下一幕先接声再绘制，分轨沿用上一幕环境声的采样位置，交叠 13 毫秒。跳转、循环和未备齐的媒体沿用等待流程。保留前三幕录音、R4 占位配乐、P5 拟音和独立旁白试映入口。
 - 影片按画面时钟以 30 fps 逐帧输出，共 5250 帧。字幕与画面共用秒数。浏览器预编译开场、空战与编队的材质。
-- 26 至接管沿用 P8。旧版 MP4 和 R16 独立录屏保留原画面，可与新 Studio 对照。
+- 26 至接管沿用 P8。旧版实时演出和 R16 旁白可与新 Studio 对照。
 
 ## 第五幕旁白 R19 · 声音验收通过 · 2026-12-21
 
@@ -115,14 +123,14 @@
 
 ## 第五幕旁白 R16 · 旧声画对照 · 2026-12-21
 
-[31 秒片段](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r16.mp4) · [从核爆前试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16) · [从纪年开始](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=18) · [干声与连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R16-ASH-RUNWAY)
+[31 秒片段](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&ash=r16&listen=scene) · [从核爆前试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16) · [从纪年开始](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r16&shot=18) · [干声与连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R16-ASH-RUNWAY)
 
 - 制作人通过第四幕 R14。第五幕 R16 单独听审。P8 的 87.60–119.00 秒保留核爆、纪年、救援、握枪、空战和跑道。第五幕 95.14 秒起，干声 23.28 秒，中英字幕按英文实录定时。
 - “They even saved lives” 落在张开的手上。106 秒切到握枪，106.23 秒说出 “Now”。空战后配乐退出，Ash 承认自己也是驾驶员之一。声画版保留 P8 的 R4 配乐和 P5 拟音，压低枪声和编队掠过的声音。仅在独立试映页开启，保留原版和配乐对照。
 
 ## 第四幕旁白 R14 · 已通过 · 2026-12-21
 
-[28 秒片段](https://mastercook777.github.io/skyfront/pv-review/voice/skyfront-ash-r14.mp4) · [声画试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) · [从伴飞开始](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14&shot=16) · [干声与连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON)
+[28 秒片段](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&ash=r14&listen=scene) · [声画试映](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14) · [从伴飞开始](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en&ash=r14&shot=16) · [干声与连听](https://mastercook777.github.io/skyfront/voice-lab/?version=P04-R14-ASH-HORIZON)
 
 - 第一幕记得想飞的心情，第二幕记得航路带来的繁荣，第三幕理解各方的信念。第四幕机场仍是晴天，Ash 已经知道这场争端会夺走什么。说到一次次军事行动时带出疲惫，把 “protection” 轻轻收住。
 - 75.24 秒起录，88.20 秒接回确认过声线的 R13 末三句。91.40 秒的核爆闪光落在 “that night” 之后的停顿里。最后一句留给人声，93.19 秒录音结束，93.51 秒爆声抵岸。95 秒让出黑场，第五幕再回到纪年和驾驶员自己的选择，第六幕想起战友，第七幕交给当年的两个人。
@@ -131,7 +139,7 @@
 
 ## 飞行甲板 P8 · 0.5.442
 
-[26 镜起联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff) · [全片联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [影片](https://mastercook777.github.io/skyfront/pv-review/p8/skyfront-p8.mp4)
+[26 镜起联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff) · [全片联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [影片](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p8)
 
 - 03、04、05、16 共用 stage.ts 的 air 四发客机。左舷外景、舷窗镜头共用连续的翼梁相位、蓝金涂装、吊架与发动机。CG01、liner 和 passenger 保留作历史对照。
 - 19 到 20 从掌侧匹配翻腕，再切右肩反打。机身朝局部 +Z，持枪肩在局部 −X，左肩在 +X。核对右手、食指、枪托和枪口后坐。
@@ -141,7 +149,7 @@
 
 ## 历史剪辑 P7 · 0.5.440
 
-[连续看片](https://mastercook777.github.io/skyfront/pv-review/p7/skyfront-p7.mp4) · [逐镜](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [P6 对照](https://mastercook777.github.io/skyfront/pv-review/p6/skyfront-p6.mp4) · [赤桥至关卡](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff)
+[连续看片](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p7) · [逐镜](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [P6 对照](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p6) · [赤桥至关卡](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en&cut=handoff)
 
 七幕 28 镜共 175 秒。沿用前三幕 Ash 录音、14 条环境和动作分轨及占位配乐。P7 只在原画审阅路径启用新交接，普通战役、Hub 和历史剪辑的出发流程不变。
 
@@ -152,7 +160,7 @@
 
 ## 七幕精修 P5 · 0.5.438
 
-[英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/pv-review/p5/skyfront-p5.mp4) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [原画记录](https://mastercook777.github.io/skyfront/pv-review/p5/art.json) · [分轨记录](https://mastercook777.github.io/skyfront/pv-review/p5/foley.json)
+[英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p5) · [Lifeline](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en) · [原画记录](https://mastercook777.github.io/skyfront/pv-review/p5/art.json) · [分轨记录](https://mastercook777.github.io/skyfront/pv-review/p5/foley.json)
 
 - 01–04 黎明云海接四发客机，近侧发动机掠过时切机尾反打，以蓝金翼尖接舷窗。保留黑场起幅。
 - 05–08 按前三幕已选英语对白保留航线、矿车、制造、港口与街道的分句切点。增加第二架飞机、厂房传动、海浪和近街声。
@@ -178,7 +186,7 @@
 
 ## 对白剪辑与动作 P4 · 0.5.436
 
-[英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p4.mp4) · [Lifeline 联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en)
+[英文 Studio](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [连续录屏](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p4) · [Lifeline 联调](https://mastercook777.github.io/skyfront/?preview=lifeline-pv&plates=1&lang=en)
 
 - 只在 175 秒的 `plates=1` 审阅剪辑启用。保留七幕边界与 28 个存档镜号。第 05 镜先拍交错航路，东方矿车、总装线、自由港和街头分别在 23.67、26.00、32.63、37.88 秒入画，约早于对应英文 4 帧。地图仍在 43 秒展开。时间由 `src/pv/edit.ts` 的第二幕英文录音标记推导。中文跟同一剪辑。
 - 运输机采用分段机身、后掠机翼和四具短舱。第 19–20 镜保留手腕匹配，三指锁住握把，肩窝接住枪托，机体沿用 Vanguard 头胸。第 21–22 镜用同一层落地烟尘越过切点，机场保留第 14 镜机位，再从塔台切到面罩。第 24–26 镜调整光影、碰拳回弹、屏幕回应和戴盔景深，沿用已画好的表情和手部。
@@ -186,7 +194,7 @@
 
 ## 视点与动作 P3 · 管弦配乐 R4 · 0.5.432
 
-[英文字幕连播](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [录屏](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p3.mp4) · [仅配乐 75–153 秒](https://mastercook777.github.io/skyfront/pv-review/r4/score.mp3) · [旧版对比](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p2.mp4)
+[英文字幕连播](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&lang=en) · [录屏](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p3) · [仅配乐 75–153 秒](https://mastercook777.github.io/skyfront/pv-review/r4/score.mp3) · [旧版对比](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p2)
 
 - 19–20 保留救援构图。伸掌末段转腕，食指与三根握持指分开，枪柄沿掌宽竖直进入机匣，瞄准后再压扳机。只用于 PV 近摄。
 - 22 的审片改动保留 14 的原机位至 117.08 秒，随后用头盔里的同一座塔台把旁白接回 Ash。变更限于审片，导演母稿的整镜停留仍可对照。
@@ -208,7 +216,7 @@
 
 ## 角色与机械手演出候选 P2 · 0.5.428
 
-[第六幕](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&shot=24&lang=en) · [救援与握枪](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&shot=19&lang=en) · [完整录屏](https://mastercook777.github.io/skyfront/pv-review/acting/skyfront-p2.mp4) · [P1 对照录屏](https://mastercook777.github.io/skyfront/pv-review/plates/skyfront-p1.mp4)
+[第六幕](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&shot=24&lang=en) · [救援与握枪](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?plates=1&shot=19&lang=en) · [完整录屏](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p2) · [P1 对照录屏](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p1)
 
 沿用七幕 28 镜、175 秒时间轴。带 `plates=1` 的 Studio 和 Lifeline 共用 P2，未经审定的演出仍与默认战役隔离。沿用 P1 拟音、配乐选择与现有旁白。没有新增台词和口型同步。
 
@@ -232,7 +240,7 @@
 | 14–19 | 保留机场前后配准。15 雨幕中露出远舰，17 在 91.4 秒闪光并映入窗户，93.51 秒爆声到达。19 救援底画叠加 20 的关节手、钢梁和碎屑，106 秒沿同一掌轴切换。 |
 | 22–28 | 22 原机场，23 远行者号增加舰体、雷达与甲板细节。24 倚栏到笑容，25 终端到回望，26 持盔到举盔再切实机，28 扣带接座舱。角色使用独立关键姿态切镜，仍缺连续中间张和逐层表情。 |
 
-[实录](https://mastercook777.github.io/skyfront/pv-review/plates/skyfront-p1.mp4) · 演出提交 0407c91。Chrome 逐镜记录 01–28，播放器首帧 177 ms，4,909 帧，帧间隔中位数 35.5 ms，P95 为 36.1 ms，试映报告错误 0。实录为浏览器实时采集，含切幕等待，共 175.41 秒，1280×720 可变帧率，英文字幕烧录，AAC 48 kHz 立体声。保留原审阅响度 −22.5 LUFS，真峰值 −4.5 dBTP。手机尺寸为浏览器模拟，未验实体手机。缺图与缺音已分别注入故障验证。
+[实录](https://mastercook777.github.io/skyfront/campaign-pv-studio.html?lang=en&plates=1&archive=p1) · 演出提交 0407c91。Chrome 逐镜记录 01–28，播放器首帧 177 ms，4,909 帧，帧间隔中位数 35.5 ms，P95 为 36.1 ms，试映报告错误 0。实录为浏览器实时采集，含切幕等待，共 175.41 秒，1280×720 可变帧率，英文字幕烧录，AAC 48 kHz 立体声。保留原审阅响度 −22.5 LUFS，真峰值 −4.5 dBTP。手机尺寸为浏览器模拟，未验实体手机。缺图与缺音已分别注入故障验证。
 
 P1 采用 ImageGen 独立绘制的 17 张原画，含四个额外姿态和 20–21 共用的战场背景，与 R2 三张合计覆盖 CG01–15。角色参考来自现有 pilot、pilot-helmet、operator-duty-c2、vf02/helmet。原始 PNG 保存在独立工作区 output/pv-plates-src，提示词在 output/pv-plates-prompts.md。公开派生件及其哈希在 public/pv-review/plates，源画按实际像素登记，尚未作为 1920×1080 带出血的分层母版签收。原画载入失败时整镜退回原合成，二连姿态不混用。拟音失效逐轨退回 R2。其他镜头保留现有 3D、地图、字版及黑场。
 
