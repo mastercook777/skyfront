@@ -93,3 +93,36 @@ it('P14 leaves room for the consequences without slipping the flash, landing, ca
   expect(stemPaths(6,'b3',true,'p10',7).some(x=>x.bus==='music')).toBe(false);
  }finally{vi.unstubAllGlobals();vi.resetModules()}
 });
+
+it('P15 carries the shock, the admission and cabin air past the last spoken word',async()=>{
+ vi.stubGlobal('location',new URL('https://example.org/?preview=lifeline-pv&edition=p15&plates=1&ash=r23&score=b3'));
+ try{
+  vi.resetModules();
+  const {at,end,acts,studioLines,en,zh,validate}=await import('./edit');
+  const {pictureTime,presentationTime,cabinGain,directorGain}=await import('./director');
+  const {stemPaths,selectedScore}=await import('./stems');
+  expect(end).toBe(187);
+  expect(acts.map(a=>a.shots[0].start)).toEqual([0,18,43,75,99.5,129.25,165]);
+  for(let f=0;f<=4488;f++)expect(presentationTime(pictureTime(f/24))).toBeCloseTo(f/24,8);
+  for(const [a,b] of [[96.51,93.51],[124.04,115.54],[147.75,137.5],[154.77,144.52],[160.39,150.14],[175.68,163.68]]){
+   expect(pictureTime(a)).toBeCloseTo(b);
+  }
+  for(const track of [zh,en]){
+   const lines=validate(studioLines(track,7));
+   expect(lines.map(l=>l.text)).toEqual(track.map(l=>l.text));
+   for(const [start,end,id] of [[96.41,99.5,'17'],[127.38,129.25,'22'],[162.15,165,'26']] as const){
+    expect(at(end-.01).id).toBe(id);
+    expect(lines.some(l=>l.start<end&&l.end>start)).toBe(false);
+   }
+  }
+  expect(selectedScore()).toBe('b3');
+  expect(directorGain('music',124.1)).toBeLessThan(.01);
+  expect(cabinGain(163.65)).toBeGreaterThan(.6);
+  expect(cabinGain(164.6)).toBe(0);
+  const parts=acts.flatMap((_,i)=>stemPaths(i,'b3',true,'p10',7));
+  expect(parts.filter(x=>x.path.includes('/p15/'))).toHaveLength(3);
+  expect(parts.filter(x=>x.bus==='music')).toHaveLength(6);
+  expect(parts.filter(x=>x.bus==='radio')).toHaveLength(2);
+  expect(parts.filter(x=>x.bus==='voice')).toHaveLength(7);
+ }finally{vi.unstubAllGlobals();vi.resetModules()}
+});

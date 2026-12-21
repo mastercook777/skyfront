@@ -1,4 +1,4 @@
-import {director,extended,pictureTime,directorRoute,directorGain,cabinGain,cabinOffset} from './director';
+import {director,extended,breathing,pictureTime,directorRoute,directorGain,cabinGain,cabinOffset} from './director';
 import {acts,ashStart,memoryStart,visionsStart,horizonStart,airwayStart,type AshReview,type Shot} from './edit';
 import {calls,conformVoice,crewGain} from './voice-edit';
 import type {Bus} from './mix';
@@ -36,7 +36,8 @@ export function stemPaths(index:number,score:Score='r3',ash=false,plates:boolean
   if(extended&&review===7&&(index===3||index===4)){
    // Keep the B3 endings on the horizon cut and the landing. The room
    // and distant blast tail play alone before each score entry.
-   const folder=bus==='music'?music:'p14';
+   const recut=breathing&&(bus==='fx'||(index===4&&bus==='air'));
+   const folder=bus==='music'?music:recut?'p15':'p14';
    return {bus,path:'./pv-review/'+folder+'/'+bus+'-'+id+'.mp3',start:bus==='music'?(index===3?3:4):0};
   }
   const spot=plates&&(bus==='air'?index<4:bus==='fx'&&[1,4,5,6].includes(index));

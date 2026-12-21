@@ -23,20 +23,8 @@ function cel(c:C,get:Get,id:Sheet,t:number,x:number,y:number,z:number,i=frame(id
  const h=id==='turn'?502:510;
  c.save();c.translate(x,y);c.scale(z,z);
  c.drawImage(get(id),(i%3)*512+1,sy,509,h,0,0,509,h);
- if(id==='turn'){
-  // Temple flyaways start at the parting. The tips lag the rotation;
-  // the headphone band, face and boom stay on the inked exposure.
-  const dx=[0,-2,-2,2,5,4][i],dy=[0,0,0,-1,1,4][i];
-  const since=Math.max(0,t-136.73),wake=16*Math.sin(7*since)*Math.exp(-1.55*since);
-  c.translate(dx,dy);
-  for(let k=0;k<3;k++){
-   const sway=3*Math.sin(3.7*t+.8*k)+wake*(1-.23*k),x=137+6*k;
-   c.beginPath();c.moveTo(x,51+k*4);
-   c.bezierCurveTo(99,56+k*6,49+k*8,111,66+k*6+sway,164+k*14);
-   c.bezierCurveTo(52+k*8+sway,119,89,67,x,51+k*4);
-   c.fillStyle=k===0?'#67343ed9':'#ffcb927d';c.fill();
-  }
- }
+ // Each turn exposure already contains the locks, tips and headset
+ // occlusion. Extra screen-space strokes detach on the reverse angle.
  c.restore();
 }
 function flare(c:C,x:number,y:number,r:number,a:number){
@@ -183,23 +171,6 @@ function friends(c:C,get:Get,t:number,cut:boolean){
   flare(c,73,34,668,.29);
  }
 }
-// Two short flyaways leave the rear locks, outside the microphone and
-// headset. Damped waves arrive later at the tip than at the parting.
-function trails(c:C,t:number,i:number){
- const root=[396,396,411,452,464,473][i];
- for(const k of [0,1]){
-  const pulse=(delay:number)=>{
-   const age=Math.max(0,t-136.63-delay-.071*k);
-   return Math.sin(age*(k?8.1:9.6))*Math.exp(-2.6*age);
-  };
-  const x=root-14*k,y=152+51*k,tip=x+55+29*pulse(.23)+2.7*Math.sin(t*3+k);
-  const mid=x+49+15*pulse(.1);
-  c.beginPath();c.moveTo(x,y);
-  c.bezierCurveTo(x+17,y+49,mid+3,y+74,tip,y+156);
-  c.bezierCurveTo(mid-7,y+76,x+9,y+63,x,y);
-  c.fillStyle=k?'#783643ea':'#9b525fee';c.fill();
- }
-}
 function bridge(c:C,get:Get,t:number,cut:boolean){
  if(t<134.46){
   c.drawImage(get('RoseConsole'),0,0,1600,900);
@@ -224,8 +195,6 @@ function bridge(c:C,get:Get,t:number,cut:boolean){
     c.translate(936,374);c.scale(closer,closer);c.translate(-936,-374);
    }
    const x=467-44*a-23*follow-12*b,y=-82+9*b+4*Math.sin(t*3);
-   c.save();c.translate(x,y);c.scale(2.24,2.24);
-   trails(c,t,i);c.restore();
    cel(c,get,'turn',t,x,y,2.24,i);
   }else cel(c,get,'turn',t,468-48*a-13*b,-82+7*b+3*Math.sin(t*3),2.24);
   // Out-of-focus edge of the terminal remains in front of her.
@@ -331,7 +300,7 @@ export function perform(c:C,n:number,t:number,get:Get,cut=true){
    c.globalAlpha=1;
   }
  }
- if(n!==25||t>136.06){
+ if(n!==25){
   c.fillStyle='#fff4cc';
   for(let j=0;j<75;j++){
    const u=(rand(j)+t*.063)%1;

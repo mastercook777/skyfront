@@ -2,24 +2,31 @@
 // their own edit. The same query travels from Studio into the PV sandbox.
 export function directorRoute(url:Pick<Location,'pathname'|'search'>){
  const q=new URLSearchParams(url.search);
- return ['p13','p14'].includes(q.get('edition')??'')&&q.get('plates')==='1'&&q.get('cut')!=='165'&&
+ return ['p13','p14','p15'].includes(q.get('edition')??'')&&q.get('plates')==='1'&&q.get('cut')!=='165'&&
   q.get('lab')!=='grounded'&&q.get('ash')==='r23'&&
   (url.pathname.endsWith('/campaign-pv-studio.html')||q.get('preview')==='lifeline-pv');
 }
 export const director=typeof location!=='undefined'&&directorRoute(location);
 
-export const extended=director&&new URLSearchParams(location.search).get('edition')==='p14';
+export const breathing=director&&new URLSearchParams(location.search).get('edition')==='p15';
+export const extended=breathing||director&&new URLSearchParams(location.search).get('edition')==='p14';
 
 // P13 picture clock → P14 presentation clock. The impact and landing stay
 // at natural speed. Only the board, blockade, escort, titles and rescue expand.
-const timing:Knot[]=[[75,75],[80.66,82],[84.35,86.75],[90,93],[95,98],[100,105+1/3],[106,113]];
+// P15 adds three outgoing handles. The shock, blink and return to
+// the cabin are already underway before the extra time is spent.
+const timing:Knot[]=[[75,75],[80.66,82],[84.35,86.75],[90,93]];
+if(breathing)timing.push([93.95,96.95],[95,99.5],[100,106+5/6],[106,114.5],
+ [118.18,126.68],[119,129.25],[150.95,161.2],[153,165]);
+else timing.push([95,98],[100,105+1/3],[106,113]);
 function mapClock(t:number,from:0|1){
  if(t<=75)return t;
  for(let i=1;i<timing.length;i++){
   const a=timing[i-1],b=timing[i];
   if(t<=b[from])return a[1-from]+(b[1-from]-a[1-from])*((t-a[from])/(b[from]-a[from]));
  }
- return from?t-7:t+7;
+ const last=timing[timing.length-1];
+ return t+(last[1-from]-last[from]);
 }
 export const presentationTime=(t:number)=>extended?mapClock(t,0):t;
 export const pictureTime=(t:number)=>extended?mapClock(t,1):t;
@@ -96,9 +103,38 @@ const warDialogue:Knot[]=[
  [87.61,0],[88.07,-1.6],[89.6,-1.6],[90.26,0],[113,0],[113.5,-1.35],[116.64,-1.35],[117.21,0]
 ];
 const curves={music,fx,air,voice,radio};
+// B3 final pass, written on the P15 clock. Ride whole phrases. The first
+// appearance of a theme and its final decay belong to the same gesture.
+const finalScore:Knot[]=[
+ [0,0],[15.8,-2.2],[17.21,-.45],[18.6,.25],[21.1,-.35],[22.12,-1.55],[22.97,-1.55],
+ [23.8,.45],[25.63,-.65],[27.07,-.75],[30.52,-.97],[32.06,-.8],[33.7,.37],[39.4,.3],[41.9,.85],
+ [43.75,1.7],[46.37,1.45],[48.1,-.48],[52.9,-.52],[53.79,.3],[59.6,.25],
+ [62.08,-.34],[65.85,.21],[67.48,1.03],[69.3,.58],[73.02,-.63],[75,0],
+ [78,.1],[81.19,1.38],[82.36,-.53],[85.33,.39],[87.55,1.15],[88.34,-.62],
+ [89.59,-.9],[90.62,.92],[91.27,-1],[93,0],
+ [114,0],[115.43,-.6],[117.93,-.6],[119.29,.74],[121.37,.65],[122.32,-.93],
+ [123.12,-7],[123.76,-31],[128.99,-31],[129.25,-3.7],[130.91,-1.18],
+ [133.21,-.81],[136.35,-.68],[138.95,.29],[141.35,.74],[142.6,.3],[143.48,1.57],
+ [145.55,1.26],[146.14,-.41],[147.91,-.46],[149.52,1.05],[151.43,-.95],[153.11,-.88],
+ [153.84,.93],[155.67,.62],[156.68,-.46],[159.42,-.2],[160.99,-.9],
+ [162.04,-2.76],[162.74,-9],[163.33,-38],[164,-60]
+];
+const finalFoley:Knot[]=[
+ [0,0],[20.92,0],[21.78,-1.8],[22.88,-2],[23.61,.2],[25.78,-1.85],[27.62,-1.3],
+ [29.2,0],[96.52,0],[98.68,-1],[99.62,-2.25],[103.39,0],
+ [123.58,0],[124.6,-1],[126.11,-1.25],[127.38,0],
+ [142.8,0],[144.6,.5],[145.73,1.45],[146.16,0],[153.1,0],[154.21,1.23],[155.4,.91],[156,0]
+];
+const finalRoom:Knot[]=[
+ [0,0],[19.8,0],[21.9,-1],[22.7,-1.4],[23.9,0],[41.7,0],[43.39,-1.47],[47.95,-1.21],[50,0],
+ [124.57,0],[126.6,.45],[127.98,1.39],[129.17,-2.55],[129.85,-.45],[131.03,0],
+ [160.18,0],[161.15,-3],[163,-8],[164.98,0]
+];
+const finalMix={music:finalScore,fx:finalFoley,air:finalRoom};
 export function directorGain(bus:keyof typeof curves,t:number){
- const relief=extended&&(bus==='fx'||bus==='music')?envelope(t,warDialogue):0;
- return Math.pow(10,(2.3+relief+envelope(pictureTime(t),curves[bus]))/20);
+ const relief=extended&&(bus==='fx'||bus==='music')?envelope(breathing&&t>99?t-1.5:t,warDialogue):0;
+ const ride=breathing&&bus!=='radio'&&bus!=='voice'?envelope(t,finalMix[bus]):0;
+ return Math.pow(10,(2.3+relief+ride+envelope(pictureTime(t),curves[bus]))/20);
 }
 
 // Start the first act's cabin air 14 seconds into that recording. The
@@ -106,4 +142,6 @@ export function directorGain(bus:keyof typeof curves,t:number){
 // so Foley-only playback still carries it.
 export const cabinOffset=17;
 const returnAir:Knot[]=[[149.87,0],[150.89,.71],[152.26,1.08],[152.76,.58],[153,0]];
-export const cabinGain=(t:number)=>envelope(pictureTime(t),returnAir);
+// Let the cabin outlast the music, then leave space before the radio.
+const airTail:Knot[]=[[161.2,.74],[162.67,1.04],[163.55,.86],[164.44,0]];
+export const cabinGain=(t:number)=>breathing&&t>=161.2?envelope(t,airTail):envelope(pictureTime(t),returnAir);

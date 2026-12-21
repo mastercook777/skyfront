@@ -1,5 +1,6 @@
 import {rand} from './stage';
 import {smooth} from './edit';
+import {breathing} from './director';
 import {line,type C} from './atlas';
 
 function glow(c:C,x:number,y:number,r:number,color:string,opacity:number){
@@ -36,7 +37,7 @@ export function impactAt(t:number){
   roll:v*.011*Math.sin(43*elapsed),front:smooth(t,91.48,93.52)};
 }
 function horizon(c:C,img:HTMLImageElement,p:number,fire?:HTMLImageElement){
- const t=90+5*p,dt=t-91.4;
+ const t=90+(breathing?6.5:5)*p,dt=t-91.4;
  const {dx,dy,roll,front}=impactAt(t);
  c.save();c.translate(800+dx,450+dy);c.rotate(roll);c.scale(1.077,1.077);c.translate(-800,-450);
  c.drawImage(img,0,0,1600,900);
@@ -91,7 +92,7 @@ function horizon(c:C,img:HTMLImageElement,p:number,fire?:HTMLImageElement){
   }
   c.globalAlpha=1;
  }
- c.fillStyle='#020611';c.globalAlpha=smooth(t,94.67,95);c.fillRect(0,0,1600,900);c.globalAlpha=1;
+ c.fillStyle=breathing?'#000':'#020611';c.globalAlpha=breathing?smooth(t,95.09,96.31):smooth(t,94.67,95);c.fillRect(0,0,1600,900);c.globalAlpha=1;
 }
 export function painted(c:C,img:HTMLImageElement,n:number,p:number,fire?:HTMLImageElement){
  c.save();

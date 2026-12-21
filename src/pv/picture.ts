@@ -1,4 +1,4 @@
-import {director,extended,pictureTime} from './director';
+import {director,extended,pictureTime,breathing} from './director';
 import * as T from 'three';
 import {stampInsignia} from '../faction-insignia';
 import {railIn,byId,smooth,titles,type Line} from './edit';
@@ -177,7 +177,14 @@ export class Picture{
  }
  draw(n:number,p:number,t:number,l?:Line){
   if(this.dead)return;
+  const clock=t;
   t=pictureTime(t);
+  if(breathing){
+   // The extra length belongs to the end of the performance. Don't
+   // stretch the smoke transition, helmet cuts or latch to fill it.
+   if(n===22)p=(t-115.54)/(119-115.54);
+   if(n===26)p=(t-140)/13;
+  }
   // Preserve the landing on its recorded impact and give the admission
   // to the empty terminal. Keep the console switch tied to the same sample.
   if(director){
@@ -504,8 +511,18 @@ export class Picture{
    c.drawImage(glass.canvas,0,0,1600,900);
    c.globalAlpha=.66*Math.sin(open*Math.PI);
    light(c,598,65,1190,'#fff3cdbb');
-   c.globalAlpha=.71*smooth(t,152.38,153);
+   c.globalAlpha=breathing?smooth(clock,163.39,164.94):.71*smooth(t,152.38,153);
    c.fillStyle='#06162a';c.fillRect(0,0,1600,900);c.restore();
+  }
+  if(breathing&&pass&&(n===22||n===23)){
+   // Carry the sunlit edge of the visor onto the flight deck.
+   const wash=smooth(clock,128.12,129.25)*(1-smooth(clock,129.25,130.23));
+   c.save();c.globalAlpha=wash*.59;
+   light(c,149,328,1330,'#ffe1adba');c.restore();
+  }
+  if(breathing&&pass&&n===27&&clock<165.67){
+   c.save();c.fillStyle='#06162a';c.globalAlpha=1-smooth(clock,165,165.67);
+   c.fillRect(0,0,1600,900);c.restore();
   }
   const grade=c.createRadialGradient(820,414,307,800,450,953);
   grade.addColorStop(0,'#00142200');grade.addColorStop(1,'#00122d75');c.fillStyle=grade;c.fillRect(0,0,1600,900);
