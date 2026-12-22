@@ -1,4 +1,3 @@
-import {styleSkip} from '../sortie-skip';
 import {campaignRelease,chinese} from '../campaign-release';
 import {director,finalCut} from './director';
 import {SceneScope} from '../scene-scope';
@@ -11,9 +10,7 @@ import {once,byId,en,legacy,studioLines} from './edit';
 import {Player} from './player';
 export function intro(owner:SceneScope,root:HTMLElement,save:Save,launch:(cut:'deck'|'skip')=>void,fallback:()=>void){
  const scope=new SceneScope(true);owner.own(()=>scope.dispose());
- root.innerHTML='<canvas style="object-fit:contain;background:black"></canvas><button data-back style="top:5%;bottom:auto">SKIP ›</button>';
  const skip=root.querySelector('button')!,canvas=root.querySelector('canvas')!;
- styleSkip(skip,chinese,'Skip prologue');
  let settled=false;
  const painted=campaignRelease||!legacy&&new URL(location.href).searchParams.get('plates')==='1';
  const settle=(success:boolean,skipped=false)=>{
@@ -23,7 +20,7 @@ export function intro(owner:SceneScope,root:HTMLElement,save:Save,launch:(cut:'d
   else{root.replaceChildren();fallback()}
  };
  const finish=once(()=>settle(true,true));
- skip.onclick=finish;skip.focus();menuPad(scope,root);
+ skip.onclick=finish;menuPad(scope,root);
  scope.events(window).addEventListener('keydown',e=>{
   if(!e.repeat&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();finish()}
  });
@@ -31,6 +28,7 @@ export function intro(owner:SceneScope,root:HTMLElement,save:Save,launch:(cut:'d
   let last='',warming=false;
   const play=new Player(scope,canvas,s=>{
    if(!scope.active||last===s.id||canvas.dataset.shot!==s.id)return;
+   if(!last)root.querySelector('.life-cue')?.remove();
    if(painted&&!warming&&+s.id>=23){
     warming=true;
     prewarmFlightDeck();

@@ -102,7 +102,7 @@ const reviewLife=campaignRelease||['lifeline','lifeline-valley','lifeline-pv'].i
 const reviewCampaign=reviewLife||new URL(location.href).searchParams.get('preview')==='campaign';
 const reviewDeparture=new URL(location.href).searchParams.get('preview')==='bastion';
 async function navigate(route:URL){
- const scene=destination(route);if(!scene||busy)return;
+ let scene=destination(route);if(!scene||busy)return;
  if(reviewLife&&route.searchParams.get('campaignPrep')==='1')route.searchParams.set('life','1');
  if(reviewLife&&scene==='opening')route.searchParams.set('storyEntry','1');
  if(reviewCampaign&&scene==='opening')route.searchParams.set('campaignPreview','1');
@@ -119,6 +119,15 @@ async function navigate(route:URL){
  const hubDeparture=root.dataset.runtimeDeparture==='waiting'&&(scene==='battle'||scene==='harbor');
  let departure:ReturnType<typeof departureCover>=null;
  try{
+  // A returning pilot needs one fade straight to the saved scene. Mounting
+  // an empty story first would uncover a blank page and fade a second time.
+  if(scene==='story'&&root.dataset.runtimeScene==='opening'){
+   const resume=(await import('./lifeline-story')).prepareCampaign();
+   if(resume){
+    route=new URL(resume,base);scene=destination(route);
+    if(!scene)throw Error('Unknown campaign destination');
+   }
+  }
   const rail=scene==='hub'&&root.dataset.runtimeScene==='story'&&route.searchParams.get('pvLaunch')==='deck'?scope?.pvRail:undefined;
   if(scope&&(rail||scope.departureLink&&!scope.departureLink.skipped&&hubDeparture)){
    departure=departureCover(scope,rail);

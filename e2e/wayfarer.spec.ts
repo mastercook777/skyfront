@@ -15,6 +15,7 @@ test('Wayfarer keeps the valley through reversals and gives refit the primary ac
  await page.locator('#title-campaign').click({timeout:45000});
  const hub=page.locator('#hangar'),table=hub.locator('#hub-projection');
  await expect(hub).toHaveAttribute('data-ready','true',{timeout:45000});
+ await expect(page.locator('html')).toHaveAttribute('data-runtime-mount','2');
  await expect(table).toHaveAttribute('data-mix','1.000,0.000');
  await expect(table).toBeVisible();
  await expect(table).toHaveAttribute('data-battlefield','lifeline');
@@ -43,4 +44,24 @@ test('Wayfarer keeps the valley through reversals and gives refit the primary ac
  await hub.locator('#hub-deck-cancel').click();
  await expect(hub).not.toHaveAttribute('data-refit',/.+/);
  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),CAMPAIGN_JOURNAL)).toEqual(profile);
+});
+
+test('A cold Campaign opens directly on the film surface and keeps one Skip control',async({page})=>{
+ test.setTimeout(90000);
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>{release=resolve;});
+ await page.route(/\/assets\/story-[^/]+\.js$/,async route=>{await gate;await route.continue();});
+ await page.goto('/?preview=title');
+ await page.locator('#title-campaign').click({timeout:45000});
+ const story=page.locator('#life-story'),skip=story.locator('[data-skip]');
+ try{
+  await expect(skip).toBeVisible({timeout:15000});
+  await expect(story.locator('article')).toHaveCount(0);
+  await expect(story.locator('canvas')).toBeVisible();
+  await expect(story.getByRole('status')).toContainText('LOADING PROLOGUE');
+  await skip.evaluate(el=>el.dataset.beforePaint='yes');
+ }finally{release();}
+ await expect(story.locator('canvas')).toHaveAttribute('data-shot','01',{timeout:30000});
+ await expect(skip).toHaveAttribute('data-before-paint','yes');
+ await expect(story.getByRole('status')).toHaveCount(0);
 });

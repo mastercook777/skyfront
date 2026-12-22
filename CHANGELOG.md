@@ -1,3 +1,8 @@
+## v0.6.2 — Campaign entry
+
+- Start loading the prologue during the Title fade. Show a small corner cue only on slow starts and keep Skip in place through the first frame.
+- Resume the bridge, flight deck or field in one transition.
+
 ## v0.6.1 — Red Span approach and Wayfarer
 
 - Track Vanguard through the descent into the playable west-bank view. Keep Skirmish scenery outside Lifeline.

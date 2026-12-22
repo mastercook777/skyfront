@@ -260,7 +260,10 @@ async function init(){
  }catch{status.textContent='WebGL unavailable for the animatic. Opening preview cannot initialize.';entryFailure='Opening requires WebGL. You can try entering Command Hub.';syncEntry();return;}
  prepareLaunch(compactLaunch);if(cut)await cut.warm(animatic);if(!scope.active)return;ready=true;entryProgress='OPENING AUDIO';controls();view(0);if(restoring)await restoreAudio();if(!scope.active)return;if(previewTitle&&!playing&&!starting){seekTo(SORTIE_END);if(production||cut){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}}else if(production)void start();syncEntry();
  revealScene();
- if(production)scope.later(()=>{prefetchScene('./hangar.html');void prewarmHub((done,total)=>{stage.dataset.hubPrewarm=done+'/'+total;});},900);
+ if(production)scope.later(()=>{
+  if(logoReviewQuery.has('storyEntry'))prefetchScene('./lifeline.html');
+  prefetchScene('./hangar.html');void prewarmHub((done,total)=>{stage.dataset.hubPrewarm=done+'/'+total;});
+ },900);
 }
 function loop(){raf=0;if(document.hidden)return;if(!playing){if(titleIdle&&!document.hidden)view(SORTIE_END,titleIdleBase+(performance.now()-titleIdle)/1000);schedule();return;}if(audioActive&&!audio.running){if(!production){stop();status.textContent='Audio interrupted. Tap PLAY to resume.';return;}local=audio.time;audio.stop();audioActive=false;anchor=performance.now()-local*1000;syncSound();}const end=loaded?audio.end:SORTIE_END;local=Math.min(end,audioActive?audio.time:(performance.now()-anchor)/1000);view(Math.min(local,SORTIE_END),local);if(local>=end-.008){stop();local=end;titleIdleBase=end;view(SORTIE_END,end);titleIdle=performance.now();if(cut)syncEntry();schedule();status.textContent=loaded?'TAKE 1 · Song complete. Tap REPLAY for music from zero.':'End of current sortie. Select Take 1 for music or tap REPLAY.';}schedule();}
 for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-cue]'))btn.onclick=()=>seekTo(Number(btn.dataset.cue));

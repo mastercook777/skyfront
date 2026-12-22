@@ -2,9 +2,11 @@
 
 [Narrative](../narrative/README.md) owns lore. [Development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. The following December 19–20 planning and F0 notes describe the baseline before v0.5.414. Producer review is pending.
 
-## Production · 0.6.1 · 2026-12-22
+## Production · 0.6.2 · 2026-12-22
 
 Open [Skyfront](https://mastercook777.github.io/skyfront/) and choose Campaign. The player document binds the final P16 edit and the C-Lite valley independently of Studio defaults. Use Title → Options → Campaign to switch subtitle and mission language. The initial 3D deployment uses the existing flight-deck link once. Skipping the prologue, resuming a field checkpoint and replaying enter the field directly. Skipping the deck hands off through its own existing link.
+
+Title resolves the active journal on selection. Resume home, launch and field directly. Keep the same film canvas and Skip control during prologue startup. A corner cue appears after 700 ms without a first frame. A missing edit falls back to the chart briefing.
 
 The versioned Wayfarer journal owns first-clear progress, the pending debrief and refit. A clear records the actual report, Field Command, four additional unit types, six research choices and 1 RP together. The debrief button advances to home. Research consumes RP once. Equipping and removing are free. Confirmed SIM builds use the story snapshot. Replaying Lifeline always uses the original standard kit, and a replay retry carries its own in-memory phase record. Preserve other storage keys, including older review journals. Unsupported records remain untouched.
 

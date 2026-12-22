@@ -37,6 +37,20 @@ const briefing=[
  ['阿什  /  AF-01','收到。告诉司机，发动机别熄火。']
 ];
 
+const flightDeck='./hangar.html?departure=1&pvLaunch=deck';
+function resumeRoute(save:Save){
+ if(save.step==='home')return HUB;
+ if(save.step==='field')return FIELD;
+ if(save.step==='launch')return pvReview?flightDeck:FIELD;
+}
+// Only read the journal on selection. Overlap the film code with the title
+// fade, without starting a player, a sound or a checkpoint in the background.
+export function prepareCampaign(){
+ const save=current();
+ if(!save)return;
+ if(pvReview&&save.step==='intro')void import('./pv/story').catch(()=>{});
+ return resumeRoute(save);
+}
 export function mountStory(scope:SceneScope,route:URL,film?:string){
  const save=current(),root=document.createElement('main');root.id='life-story';document.body.append(root);
  const go=(url:string)=>scope.later(()=>transitionTo(url),0);
@@ -44,11 +58,8 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
   root.innerHTML='<article>'+(zh?'战役存档无法读取或版本不兼容。原记录已保留。':'Campaign save unavailable or incompatible. Your data is unchanged.')+'<br><a href="'+TITLE+'">'+(zh?'返回标题':'TITLE')+'</a></article>';
   menuPad(scope,root);return;
  }
- if(save.step==='home'){go(HUB);return;}
- const flightDeck='./hangar.html?departure=1&pvLaunch=deck';
- if(save.step==='field'||save.step==='launch'){
-  go(pvReview&&save.step==='launch'?flightDeck:FIELD);return;
- }
+ const resume=resumeRoute(save);
+ if(resume){go(resume);return;}
  if(save.step==='report'){report(root,save,false);menuPad(scope,root);return;}
  prefetchScene(FIELD);
  if(pvReview&&!film){
@@ -60,15 +71,25 @@ export function mountStory(scope:SceneScope,route:URL,film?:string){
   void import('./hangar-departure').catch(()=>{});
   const fallback=()=>{if(scope.active)chartIntro(scope,root,save,go)};
   // Keep the existing skippable chart local if the edit chunk cannot load.
-  root.innerHTML='<article>072 &nbsp; / &nbsp; CONNECTING…</article><button data-back>SKIP ›</button>';
-  styleSkip(root.querySelector('button')!,zh,'Skip prologue');
+  root.innerHTML='<canvas class="life-film"></canvas><button data-back></button>';
+  const skip=root.querySelector('button')!,canvas=root.querySelector('canvas')!;
+  styleSkip(skip,zh,'Skip prologue');
+  skip.focus({preventScroll:true});
+  // One uninterrupted wait for both the player and the first decoded shot.
+  scope.later(()=>{
+   if(!canvas.isConnected||canvas.dataset.shot||skip.disabled)return;
+   const status=document.createElement('div');
+   status.className='life-cue';status.setAttribute('role','status');
+   status.textContent=zh?'正在载入序章':'LOADING PROLOGUE';
+   root.append(status);
+  },700);
   let claimed=false;
   const launch=(cut:'deck'|'skip'='skip')=>{
    if(!scope.active)return;
    persist({...save,step:'launch'});
    go(cut==='deck'?flightDeck:FIELD+'&pvLaunch=skip');
   };
-  root.querySelector('button')!.onclick=()=>{if(!claimed){claimed=true;launch()}};
+  skip.onclick=()=>{if(!claimed){claimed=true;skip.disabled=true;launch()}};
   scope.later(()=>{if(!claimed){claimed=true;fallback()}},13000);
   void import('./pv/story').then(m=>{
    if(claimed||!scope.active)return;

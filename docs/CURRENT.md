@@ -1,4 +1,4 @@
-# Current handoff — v0.6.1
+# Current handoff — v0.6.2
 
 Updated 2026-12-22. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -8,7 +8,7 @@ Campaign is the primary Title action. New profiles go directly through the 187 s
 
 The final approach now follows the west bank and converges to the flight camera. [Short launch check](https://mastercook777.github.io/skyfront/?preview=title&reel=lifeline) uses Campaign from shot 26 with its own tab-local journal. Both bridge views lead directly to Refit. The relief uses the Red Span survey even during rapid tab changes.
 
-Local Chrome checks used launch and first-clear checkpoints, plus the isolated three-shot run, fresh prologue skip, repeated navigation, research and SIM, reload and replay entry. Desktop and landscape touch emulation only. The 977-test run, focused checks and separate browser regressions cover valley framing, projection switching, reduced motion and Free Play single-context handoff. Check real iPhone controls, timing and audio next. Previous release 0.6.0 (dba7c2b).
+Chrome checks covered direct return to Wayfarer and field checkpoints, normal and delayed prologue starts, skipping during load and fallback after a blocked edit. The corner cue waits 700 ms for the first frame. Desktop and landscape touch emulation only. Check iPhone timing and audio next. Prior v0.6.1 mobile Skirmish army-height check remains open. Previous release 0.6.1 (8984596).
 
 ## Campaign PV · P16 · 2026-12-21
 
