@@ -1,3 +1,8 @@
+## v0.6.3 — Campaign save controls
+
+- Reset Campaign from Title → Options with a separate confirmation. Keep settings, Free Play and review data.
+- Keep Title actions, Options and save messages in the selected language.
+
 ## v0.6.2 — Campaign entry
 
 - Start loading the prologue during the Title fade. Show a small corner cue only on slow starts and keep Skip in place through the first frame.

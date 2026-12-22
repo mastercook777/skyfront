@@ -119,6 +119,46 @@ it('rejects damaged or newer profiles and restarts stale checkpoints with the or
  const invalid={...ready,safe:{...ready.safe,map:100}};
  expect(decode(JSON.stringify(invalid))?.safe).toEqual(checkpoint());
 });
+it('resets only the selected journal and keeps the fresh state across reloads',()=>{
+ const items=new Map([[LIFE_KEY,JSON.stringify(victory(ready,stats))],['music','off']]);
+ const store={getItem:(k:string)=>items.get(k)??null,setItem:(k:string,v:string)=>{items.set(k,v)}};
+ const journal=new Journal(()=>store);
+ const reset=journal.requestReset();
+ expect(typeof reset==='function'&&reset()).toBe('done');
+ expect(journal.read()).toEqual(fresh());
+ expect(new Journal(()=>store).read()).toEqual(fresh());
+ expect(items.get('music')).toBe('off');
+ expect(journal.requestReset()).toBe('empty');
+ expect(journal.write(ready)).toBe(true);
+});
+it('rejects stale confirmations and failed writes without queuing a destructive retry',()=>{
+ let raw:string|null=JSON.stringify(ready),blocked=false;
+ const store={getItem:()=>raw,setItem:(_k:string,v:string)=>{if(blocked)throw Error('quota');raw=v}};
+ const db=new Journal(()=>store);
+ const stale=db.requestReset();
+ const next=JSON.stringify(victory(ready,stats));raw=next;
+ expect(typeof stale==='function'&&stale()).toBe('changed');
+ blocked=true;
+ const denied=db.requestReset();
+ expect(typeof denied==='function'&&denied()).toBe('unavailable');
+ blocked=false;expect(db.retry()).toBe(true);expect(raw).toBe(next);
+ raw='{"version":88}';expect(db.requestReset()).toBe('incompatible');
+ expect(raw).toBe('{"version":88}');
+ raw=null;expect(db.requestReset()).toBe('empty');
+});
+it('discards the unsaved result only after a successful explicit reset',()=>{
+ let raw:string|null=null,blocked=true;
+ const store={getItem:()=>raw,setItem:(_k:string,v:string)=>{if(blocked)throw Error('quota');raw=v}};
+ const db=new Journal(()=>store);db.read();expect(db.write(ready)).toBe(false);
+ const reset=db.requestReset();
+ expect(typeof reset==='function'&&reset()).toBe('unavailable');
+ expect(db.read()).toEqual(ready);
+ blocked=false;
+ const retry=db.requestReset();
+ expect(typeof retry==='function'&&retry()).toBe('done');
+ expect(db.read()).toEqual(fresh());expect(db.retry()).toBe(true);
+ expect(decode(raw)).toEqual(fresh());
+});
 it('retains the unsaved result and never clobbers another tab or an unknown save',()=>{
  let raw:string|null=null,fail=true;
  const store={getItem:()=>raw,setItem:(k:string,v:string)=>{expect(k).toBe(LIFE_KEY);if(fail)throw Error('quota');raw=v;}};

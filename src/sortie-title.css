@@ -40,6 +40,22 @@
 .title-panel button:hover,.title-panel button:focus-visible{background:#375871}
 .title-option-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:47px;border-bottom:1px solid #344c60;font-size:12px;letter-spacing:.04em}
 .title-option-row button{min-width:116px}
+/* Keep the last action visible on a short landscape screen. */
+.title-options-panel:has(#title-reset) .title-panel-body{padding:4px 14px 8px}
+.title-options-panel:has(#title-reset) .title-option-row{min-height:45px}
+.title-options-panel:has(#title-reset) #title-option-status:empty{display:none}
+.title-options-panel [hidden]{display:none!important}
+#title-reset,#title-reset-confirm{border-color:#bb8064;background:#452f2d;color:#ffcfad}
+#title-reset:hover,#title-reset-confirm:hover{background:#5d3930}
+#title-reset-panel{padding:18px 20px;overflow:auto;line-height:1.45}
+.title-options-panel:lang(zh) .title-panel-head h2{font:800 19px/1 system-ui,sans-serif;letter-spacing:.08em}
+.title-options-panel:lang(zh) :is(.title-option-row,button:not(.title-panel-close)){font-size:14px}
+#title-reset-panel h3{margin:0;font-size:18px;color:#ffd1ac}
+#title-reset-panel p{margin:9px 0;font-size:14px;font-weight:500}
+#title-reset-panel p+p{font-size:12px;color:#aac6d7}
+#title-reset-panel>div{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+#title-reset-panel button{min-height:44px;min-width:116px}
+.title-options-panel button:focus-visible{outline:2px solid #9de3ff;outline-offset:2px}
 #title-option-status{margin:8px 0 0;color:#b9d2e5;font-size:11px;min-height:1em}
 @media (prefers-reduced-motion:reduce){#title-menu .title-action{transition:none}}
 .title-version{position:absolute;bottom:1.9%;right:2%;font:600 1.15cqw/1 monospace;color:#e3eaf0;opacity:.75;z-index:5}

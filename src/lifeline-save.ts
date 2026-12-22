@@ -63,6 +63,24 @@ export class Journal{
   this.pending=next;
   return this.retry();
  }
+ // Snapshot both the stored and any unsaved state before asking the player.
+ // A failed reset must never queue a later destructive retry.
+ requestReset(){
+  try{
+   const db=this.store(),before=db.getItem(this.key),pending=this.pending;
+   if(!decode(before))return 'incompatible' as const;
+   const initial=JSON.stringify(fresh());
+   if(!pending&&(before===null||before===initial))return 'empty' as const;
+   return ()=>{
+    try{
+     if(this.pending!==pending||db.getItem(this.key)!==before)return 'changed' as const;
+     db.setItem(this.key,initial);
+     this.previous=initial;this.pending=undefined;
+     return 'done' as const;
+    }catch{return 'unavailable' as const}
+   };
+  }catch{return 'unavailable' as const}
+ }
  retry(){
   if(!this.pending)return true;
   try{
@@ -82,6 +100,7 @@ export const CAMPAIGN_JOURNAL='skyfront.campaign.wayfarer.v1';
 const journal=reprise?new Journal(()=>sessionStorage,CAMPAIGN_JOURNAL+'.reel'):campaignRelease?new Journal(undefined,CAMPAIGN_JOURNAL):screening?new Journal(()=>sessionStorage,PV_KEY+'.handoff'):
  new Journal(undefined,valleyReview?VALLEY_KEY+journalSuffix:pvReview?PV_KEY:LIFE_KEY);
 export const current=()=>journal.read();
+export const requestCampaignReset=()=>campaignRelease&&!screening?journal.requestReset():'unavailable' as const;
 export function persist(s:Save){
  if(journal.write(s)){document.getElementById('life-unsaved')?.remove();return true;}
  let warning=document.getElementById('life-unsaved');

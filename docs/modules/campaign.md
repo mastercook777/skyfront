@@ -2,9 +2,11 @@
 
 [Narrative](../narrative/README.md) owns lore. [Development record](https://mastercook777.github.io/skyfront/campaign-development.html) owns evidence. The following December 19–20 planning and F0 notes describe the baseline before v0.5.414. Producer review is pending.
 
-## Production · 0.6.2 · 2026-12-22
+## Production · 0.6.3 · 2026-12-22
 
-Open [Skyfront](https://mastercook777.github.io/skyfront/) and choose Campaign. The player document binds the final P16 edit and the C-Lite valley independently of Studio defaults. Use Title → Options → Campaign to switch subtitle and mission language. The initial 3D deployment uses the existing flight-deck link once. Skipping the prologue, resuming a field checkpoint and replaying enter the field directly. Skipping the deck hands off through its own existing link.
+Open [Skyfront](https://mastercook777.github.io/skyfront/) and choose Campaign. The player document binds the final P16 edit and the C-Lite valley independently of Studio defaults. Use Title → Options → Language to change menu, subtitle and mission language. The initial 3D deployment uses the existing flight-deck link once. Skipping the prologue, resuming a field checkpoint and replaying enter the field directly. Skipping the deck hands off through its own existing link.
+
+Options → Campaign Save → Reset Save opens a confirmation with Cancel focused. Confirmation replaces only the current browser's Wayfarer journal with a fresh prologue. Keep Free Play, settings and review saves. Refuse incompatible records or changes since confirmation opened. A failed reset never queues a retry. Screenings omit the reset control.
 
 Title resolves the active journal on selection. Resume home, launch and field directly. Keep the same film canvas and Skip control during prologue startup. A corner cue appears after 700 ms without a first frame. A missing edit falls back to the chart briefing.
 

@@ -1,4 +1,5 @@
 import {campaignRelease,chinese} from './campaign-release';
+import {mountCampaignReset} from './campaign-reset';
 import {bounded,fetchOpeningAudio,decodeAssetImage,prewarmHub} from './asset-network';
 // Title CSS is embedded in the release HTML by Vite.
 import {landscapeSurface,logicalDelta} from './immersive';
@@ -69,13 +70,28 @@ logoReviewButtons.forEach((button,i)=>button.onclick=()=>selectReviewLogo(i));
 
 const campaignPreview=production&&logoReviewQuery.get('campaignPreview')==='1';
 if(campaignRelease&&campaignPreview){
+ if(chinese){
+  $('title-menu').lang='zh-CN';
+  $('title-menu').setAttribute('aria-label','主菜单');
+  $('title-options').querySelector('.title-action-label')!.textContent='设置';
+  $('title-replay').querySelector('.title-action-label')!.textContent='重播片头';
+  const panel=$('title-options-panel');
+  panel.lang='zh-CN';
+  $('title-options-heading').textContent='设置';
+  panel.querySelector('.title-panel-close')!.setAttribute('aria-label','关闭设置');
+  $('title-music').previousElementSibling!.textContent='片头音乐';
+  $('title-full').previousElementSibling!.textContent='显示';
+  $('title-full').textContent='全屏';
+  panel.querySelector('.title-panel-footer button')!.textContent='返回';
+ }
  const row=document.createElement('div');row.className='title-option-row';
- row.innerHTML='<span>CAMPAIGN</span><button type="button">'+(chinese?'English':'简体中文')+'</button>';
+ row.innerHTML='<span>'+(chinese?'语言':'LANGUAGE')+'</span><button type="button">'+(chinese?'切换为英语':'USE CHINESE')+'</button>';
  row.querySelector('button')!.onclick=()=>{
   const url=new URL(location.href);url.searchParams.set('lang',chinese?'en':'zh');
   location.replace(url.href);
  };
  $('title-option-status').before(row);
+ mountCampaignReset($<HTMLDialogElement>('title-options-panel'));
 }
 if(campaignPreview){
  const start=$<HTMLAnchorElement>('title-start'),campaign=start.cloneNode(true) as HTMLAnchorElement;
@@ -84,7 +100,7 @@ if(campaignPreview){
  for(const node of campaign.querySelectorAll<HTMLElement>('[id]')){const old=node.id;node.id='campaign-'+old;for(const el of campaign.querySelectorAll('*'))for(const a of Array.from(el.attributes))if(a.value.includes('url(#'+old+')'))el.setAttribute(a.name,a.value.replaceAll('url(#'+old+')','url(#campaign-'+old+')'));}
  start.querySelector('.title-action-label')!.textContent=chinese?'自由对战':'FREE PLAY';start.classList.remove('primary');start.classList.add('secondary');start.before(campaign);stage.dataset.campaignPreview='true';
 }
-if(logoReviewQuery.has('storyEntry'))void import('./lifeline-pad').then(m=>m.menuPad(scope,$('title-menu')));
+if(logoReviewQuery.has('storyEntry'))void import('./lifeline-pad').then(m=>m.menuPad(scope,$('title-menu'),titleOptions));
 const titleLogo=$('title-logo'),titleMenu=Array.from(document.querySelectorAll<HTMLElement>('#title-menu a, #title-menu button'));
 const titleOptions=$<HTMLDialogElement>('title-options-panel'),titleMusic=$<HTMLButtonElement>('title-music');
 function closeTitlePanels(){for(const panel of [titleOptions])if(panel.open)panel.close();}
@@ -132,7 +148,7 @@ function view(time:number,visualTime=time){const {shot,progress,elapsed}=sortieS
  if(!later){if(reel)reel.finish(ctx,id,p,visualTime);else cut?.plate(ctx,id,p,visualTime);launchTailCached=false;}setHidden(launch,later&&painted<=.001);styleValue(launch,'z-index',painted>.001?'2':'');styleValue(launch,'opacity',painted>.001?String(painted):'1');
  if(!production){const sv=String(time),ct=time.toFixed(2)+' / '+SORTIE_END.toFixed(2);if(seek.value!==sv)seek.value=sv;if(clockLabel.textContent!==ct)clockLabel.textContent=ct;}syncEntry(time);if(reviewPerf){renderMs+=performance.now()-began;metric('perfFrames',String(frames));metric('perfLaunchTailDraws',String(launchTailDraws));metric('perfRenderMs',renderMs.toFixed(2));}
 }
-function syncSound(){const state=!loaded?'unavailable':muted?'muted':audioActive?'on':'blocked';if(opSound.dataset.sound!==state){opSound.dataset.sound=state;opSound.setAttribute('aria-label',state==='on'?'Mute opening music':state==='unavailable'?'Opening music unavailable':'Enable opening music');opSound.setAttribute('aria-pressed',String(state==='on'));}opSound.disabled=!loaded;const on=loaded&&!muted;titleMusic.textContent=on?'ON':'OFF';titleMusic.setAttribute('aria-pressed',String(on));if(playing)stage.dataset.audioPlayback=muted?'muted':audioActive?'audible':'silent';}
+function syncSound(){const state=!loaded?'unavailable':muted?'muted':audioActive?'on':'blocked';if(opSound.dataset.sound!==state){opSound.dataset.sound=state;opSound.setAttribute('aria-label',chinese?(state==='on'?'关闭片头音乐':state==='unavailable'?'片头音乐不可用':'开启片头音乐'):state==='on'?'Mute opening music':state==='unavailable'?'Opening music unavailable':'Enable opening music');opSound.setAttribute('aria-pressed',String(state==='on'));}opSound.disabled=!loaded;const on=loaded&&!muted;titleMusic.textContent=chinese?(on?'开':'关'):(on?'ON':'OFF');titleMusic.setAttribute('aria-pressed',String(on));if(playing)stage.dataset.audioPlayback=muted?'muted':audioActive?'audible':'silent';}
 function setOpeningMuted(value:boolean){muted=value;audio.setMuted(value);if(production){hasSoundPreference=true;try{localStorage.setItem(SOUND_KEY,value?'1':'0');}catch{/* session only */}}syncSound();if(!value)void unlockCurrentAudio();}
 function syncEntry(time=local){
  const hideSkip=!playing||openingSkipTarget(time)===null;if(skipOP.hidden!==hideSkip)skipOP.hidden=hideSkip;const hideSound=!playing||stage.dataset.shot==='title';if(opSound.hidden!==hideSound)opSound.hidden=hideSound;
@@ -176,7 +192,7 @@ if(chinese){skipOP.querySelector('span')!.textContent='跳过';skipOP.setAttribu
 skipOP.onclick=()=>{if(!playing)return;const now=audioActive?audio.time:Math.max(0,(performance.now()-anchor)/1000),target=openingSkipTarget(now);if(target===null)return;stage.dataset.skipTarget=target.toFixed(3);seekTo(target,.07);void unlockCurrentAudio();};
 play.onclick=()=>{if(playing||starting)stop();else void start();};replay.onclick=()=>{stop();seekTo(0);void start();};$('title-replay').onclick=()=>{closeTitlePanels();replay.click();};$('title-full').onclick=()=>{closeTitlePanels();$('full').click();};for(const link of titleMenu)if(link instanceof HTMLAnchorElement)link.addEventListener('click',()=>{if(!scope.runtime)stop();});seek.oninput=()=>seekTo(Number(seek.value));logoJump.onclick=()=>seekTo(SORTIE_END);
 $('logo-fx-preview').onclick=()=>{if(reduceCast.matches){status.textContent='REDUCED MOTION · Logo glint disabled by system preference.';return;}if(stage.dataset.shot!=='title')seekTo(SORTIE_END);selectReviewLogo(0);for(const animation of document.querySelector('.title-logo-fx')!.getAnimations({subtree:true})){animation.currentTime=0;animation.play();}};
-$('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(typeof (production||cut?document.documentElement:stage).requestFullscreen==='function')void (production||cut?document.documentElement:stage).requestFullscreen().catch(()=>{status.textContent='Rotate to landscape for larger preview.';});else status.textContent='Rotate to landscape for larger preview.';};
+$('full').onclick=()=>{if(document.fullscreenElement)void document.exitFullscreen();else if(typeof (production||cut?document.documentElement:stage).requestFullscreen==='function')void (production||cut?document.documentElement:stage).requestFullscreen().catch(()=>{status.textContent=chinese?'请将设备横置。':'Rotate to landscape for larger preview.';});else status.textContent=chinese?'请将设备横置。':'Rotate to landscape for larger preview.';};
 function resetAudio(){stop();loaded=false;loading=false;epoch++;audio.use(null);titleCues=[...TITLE_MENU_CUES];stage.dataset.audio='silent';delete stage.dataset.audioSource;clear.hidden=true;file.value='';controls();}
 async function load(blob:Blob|null,save:boolean,bundled=false):Promise<boolean>{
  if(!scope.active)return false;resetAudio();const gen=epoch;loading=true;clear.hidden=false;stage.dataset.audio='decoding';controls();status.textContent=bundled?'Decoding bundled Take 1…':'Decoding Take 1 locally…';
@@ -234,7 +250,7 @@ async function restoreAudio(){
   if(saved?.size&&await load(saved,false))return;
   if(!restoring)return;
   try{const legacy=await bounded(readTrack(),2000);if(restoring&&legacy?.size&&await load(legacy,false))return;}catch{/* storage may be unavailable */}
- }finally{if(restoring){restoring=false;controls();if(!loaded){stage.dataset.audio='silent';if(production)$('title-option-status').textContent='Music unavailable. Select OFF to retry the official soundtrack.';status.textContent=saved?.size===0?'SILENT PREVIEW · Music disabled. Choose DEFAULT MUSIC to enable.':'SILENT PREVIEW · Bundled Take 1 unavailable. Local audio is optional fallback.';}}}
+ }finally{if(restoring){restoring=false;controls();if(!loaded){stage.dataset.audio='silent';if(production)$('title-option-status').textContent=chinese?'片头音乐暂不可用，点击「关」重试。':'Music unavailable. Select OFF to retry the official soundtrack.';status.textContent=saved?.size===0?'SILENT PREVIEW · Music disabled. Choose DEFAULT MUSIC to enable.':'SILENT PREVIEW · Bundled Take 1 unavailable. Local audio is optional fallback.';}}}
 }
 async function enableDefaultMusic(){
  if(restoring||loading)return;
@@ -243,7 +259,7 @@ async function enableDefaultMusic(){
  if(restoring)await restoreAudio();
 }
 defaultMusic.onclick=()=>void enableDefaultMusic();
-titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-option-status');if((cut||production)&&loaded){setOpeningMuted(!muted);info.textContent=muted?'Opening music muted.':'Opening music enabled.';return;}if(loaded){clear.click();if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}info.textContent='Opening music disabled.';return;}info.textContent='Preparing opening music…';if(production)void tryAudioResume(500);await enableDefaultMusic();if(stage.dataset.shot!=='title')seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}if(!titleOptions.open)titleOptions.showModal();info.textContent=loaded?'Opening music enabled. Replay OP to listen.':'Opening music unavailable.';};
+titleMusic.onclick=async()=>{if(titleMusic.disabled)return;const info=$('title-option-status');if((cut||production)&&loaded){setOpeningMuted(!muted);info.textContent=chinese?(muted?'已关闭片头音乐。':'已开启片头音乐。'):muted?'Opening music muted.':'Opening music enabled.';return;}if(loaded){clear.click();if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}info.textContent=chinese?'已关闭片头音乐。':'Opening music disabled.';return;}info.textContent=chinese?'正在载入片头音乐…':'Preparing opening music…';if(production)void tryAudioResume(500);await enableDefaultMusic();if(stage.dataset.shot!=='title')seekTo(SORTIE_END);if(production){titleIdleBase=SORTIE_END;titleIdle=performance.now();schedule();}if(!titleOptions.open)titleOptions.showModal();info.textContent=chinese?(loaded?'已开启片头音乐，可重播片头试听。':'片头音乐暂不可用。'):loaded?'Opening music enabled. Replay OP to listen.':'Opening music unavailable.';};
 async function init(){
  try{
   const images=[fortressLayer,gateLayer,planeLayer,skyLayer,...(reel?[]:[tunnelLayer,cockpitLayer]),...(cut?[]:[pilot,operator]),guideArt,...(reel?reel.images:[pilotArt,operatorArt,gripArt]),...(reel?.studio?.field?[]:[consoleArt]),releaseReady,releasePressed,...logoReviewImages];

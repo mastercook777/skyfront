@@ -1,4 +1,4 @@
-# Current handoff — v0.6.2
+# Current handoff — v0.6.3
 
 Updated 2026-12-22. [Production](https://mastercook777.github.io/skyfront/) · [Direct match](https://mastercook777.github.io/skyfront/game.html?prepare=1) · [Workspace](https://mastercook777.github.io/skyfront/workspace.html).
 
@@ -8,7 +8,7 @@ Campaign is the primary Title action. New profiles go directly through the 187 s
 
 The final approach now follows the west bank and converges to the flight camera. [Short launch check](https://mastercook777.github.io/skyfront/?preview=title&reel=lifeline) uses Campaign from shot 26 with its own tab-local journal. Both bridge views lead directly to Refit. The relief uses the Red Span survey even during rapid tab changes.
 
-Chrome checks covered direct return to Wayfarer and field checkpoints, normal and delayed prologue starts, skipping during load and fallback after a blocked edit. The corner cue waits 700 ms for the first frame. Desktop and landscape touch emulation only. Check iPhone timing and audio next. Prior v0.6.1 mobile Skirmish army-height check remains open. Previous release 0.6.1 (8984596).
+Title → Options → Campaign Save now offers an explicit reset. Chrome tests on isolated saves cover cancellation, concurrent edits, confirmation, language consistency and starting from shot 01. Desktop and phone viewport emulation only. Check real device behavior next. Prior mobile Skirmish army-height check remains open. Previous release 0.6.2 (fa3e893).
 
 ## Campaign PV · P16 · 2026-12-21
 
